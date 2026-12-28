@@ -1,6 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earn in One | Cloud Hash & Ad Rewards</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.15), transparent 55%),
+        linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+      text-align: center;
+    }
+    .header {
+      max-width: 480px;
+      margin: 8px auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .logo { font-size: 20px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .logo span { color: #22c55e; }
+    .live-pill { font-size: 11px; background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 4px 10px; border-radius: 20px; font-weight: 700; }
+    .card {
+      background: linear-gradient(165deg, rgba(19, 28, 49, 0.95), rgba(11, 17, 32, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      max-width: 480px;
+      margin: 16px auto;
+      padding: 22px;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .rig-visual {
+      background: #070b14;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .fan-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      animation: spin 3.5s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .progress-wrap { background: #1e293b; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .progress-bar { height: 100%; width: 65%; background: linear-gradient(90deg, #38bdf8, #22c55e); border-radius: 99px; animation: pulseBar 2s ease-in-out infinite; }
+    @keyframes pulseBar { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .stat-box { background: #070b14; border: 1px solid #1e293b; padding: 14px; border-radius: 12px; }
+    .stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
+    .stat-value { font-size: 23px; font-weight: 800; color: #4ade80; margin-top: 4px; text-shadow: 0 0 12px rgba(74, 222, 128, 0.3); }
+    .stat-value.blue { color: #38bdf8; text-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
+    input, select { width: 100%; padding: 13px; margin: 8px 0; border-radius: 10px; border: 1px solid #334155; background: #070b14; color: #fff; font-size: 14px; outline: none; }
+    input:focus, select:focus { border-color: #38bdf8; }
+    button { width: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); color: #041e0e; font-weight: 800; font-size: 15px; border: none; padding: 14px; border-radius: 10px; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3); }
+    button.secondary { background: #1e293b; color: #e2e8f0; box-shadow: none; }
+    button.boost-btn { background: linear-gradient(90deg, #38bdf8, #22c55e); color: #050811; box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35); }
+    .offerwall-box { background: #070b14; border: 1px dashed #38bdf8; padding: 20px; border-radius: 12px; margin: 14px 0; }
+    .payout-ticker { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 10px; padding: 10px; font-size: 12px; color: #bae6fd; margin-top: 14px; }
+    .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+    .hidden { display: none; }
+    footer { max-width: 480px; margin: 24px auto; font-size: 12px; color: #64748b; line-height: 1.6; }
+    a { color: #38bdf8; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">⚡ Earn<span>InOne</span></div>
+    <div id="status-badge" class="live-pill">● SYSTEM ONLINE</div>
+    <button id="logout-btn" class="secondary hidden" style="width:auto; padding:6px 12px; font-size:12px; margin:0;">Log Out</button>
+  </div>
+
+  <div id="auth-box" class="card">
+    <div class="fan-ring">⚙️</div>
+    <div class="badge">CLOUD HASH & AD REWARDS</div>
+    <h2 style="margin:6px 0; font-size:22px;">Power Up Your Virtual Rig</h2>
+    <p style="color:#94a3b8; font-size:14px; margin-bottom:16px;">Watch sponsor ads to boost your hash power and cash out in Bitcoin, USDT, or SA Vouchers.</p>
+    <input type="email" id="email" placeholder="Enter your email address" />
+    <input type="password" id="password" placeholder="Create password (min 6 characters)" />
+    <button id="register-btn">🚀 Launch Rig (+50 Pts Bonus)</button>
+    <button id="login-btn" class="secondary">Log In to My Rig</button>
+    <p id="auth-msg" style="color:#38bdf8; font-size:13px; min-height:18px;">Connecting to server...</p>
+    <div class="payout-ticker" id="ticker-text">💸 Recent: Thabo_ZA withdrew R10 1Voucher • 4m ago</div>
+  </div>
   <div id="dashboard-box" class="hidden">
     <div class="card">
-      <div style="font-size:13px; color:#94a3b8;">Welcome back, <strong id="user-email" style="color:#fff;"></strong></div>
+      <div style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Operator: <strong id="user-email" style="color:#fff;"></strong></div>
+      
+      <div class="rig-visual">
+        <div class="fan-ring">☢️</div>
+        <div style="font-size:12px; color:#4ade80; font-weight:700; letter-spacing:1px;">● RIG ACTIVE — HASHING</div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Live Session Hash: <span id="live-hashes" style="color:#38bdf8; font-family:monospace;">0.0000</span> H</div>
+        <div class="progress-wrap"><div class="progress-bar"></div></div>
+      </div>
+
       <div class="grid">
         <div class="stat-box">
           <div class="stat-label">Points Balance</div>
@@ -8,32 +124,32 @@
           <div style="font-size:11px; color:#64748b;">1,000 Pts = 500 Sats / R10</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Active Hash Power</div>
+          <div class="stat-label">Hash Power</div>
           <div class="stat-value blue" id="hash-rate">100 GH/s</div>
-          <div style="font-size:11px; color:#64748b;">Miner Ready</div>
+          <div style="font-size:11px; color:#64748b;">Tier 1 Starter Rig</div>
         </div>
       </div>
-      <button id="boost-btn" class="boost-btn">⚡ Click Ads to Earn & Boost Speed</button>
+      <button id="boost-btn" class="boost-btn">⚡ Watch Ads to Boost Hash & Earn</button>
     </div>
 
     <div class="card" id="ads-section">
-      <h3 style="margin-top:0;">📺 Sponsored Ads & Offerwall</h3>
-      <p style="font-size:13px; color:#94a3b8;">Complete quick ad views or tasks below. Points credit automatically.</p>
+      <h3 style="margin-top:0; color:#38bdf8;">📺 Sponsored Ad Boosters</h3>
+      <p style="font-size:13px; color:#94a3b8;">Click sponsored ads or complete quick tasks below. Rewards credit automatically.</p>
       <div class="offerwall-box">
-        <p style="color:#94a3b8; font-size:13px; margin:0;"><strong>Ad Wall Ready for Connection</strong><br><br>Paste your Monlix or TimeWall embed code here once approved.</p>
+        <p style="color:#94a3b8; font-size:13px; margin:0;"><strong>Offerwall Ready for Connection</strong><br><br>Paste your Monlix or TimeWall embed code right here once approved.</p>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;">💸 Withdraw Earnings</h3>
-      <p style="font-size:13px; color:#94a3b8;">Minimum withdrawal: <strong>1,000 Points</strong></p>
+      <h3 style="margin-top:0; color:#4ade80;">💸 Withdraw Rewards</h3>
+      <p style="font-size:13px; color:#94a3b8;">Minimum payout: <strong>1,000 Points</strong></p>
       <select id="payout-method">
         <option value="FaucetPay">FaucetPay (Bitcoin / USDT)</option>
         <option value="Lightning">Bitcoin Lightning Address</option>
-        <option value="SA_Voucher">SA Airtime / 1Voucher (South Africa Only)</option>
+        <option value="SA_Voucher">SA Airtime / 1Voucher (South Africa)</option>
       </select>
-      <input type="text" id="wallet" placeholder="Enter FaucetPay Email, Lightning Address, or SA Cell Number" />
-      <button id="withdraw-btn">Request Payout</button>
+      <input type="text" id="wallet" placeholder="Enter FaucetPay Email, Lightning Address, or SA Cell" />
+      <button id="withdraw-btn">Request Instant Payout</button>
       <p id="dash-msg" style="color:#38bdf8; font-size:13px;"></p>
     </div>
   </div>
@@ -45,6 +161,26 @@
   </footer>
 
   <script type="module">
+    const tickers = [
+      "💸 Recent: Thabo_ZA withdrew R10 1Voucher • 4m ago",
+      "⚡ Recent: CryptoKing withdrew 500 Sats (FaucetPay) • 11m ago",
+      "🚀 Recent: Lerato_M boosted rig to 250 GH/s • 16m ago",
+      "💸 Recent: Alex99 withdrew 1,200 Sats (Lightning) • 23m ago"
+    ];
+    let tIdx = 0;
+    setInterval(() => {
+      tIdx = (tIdx + 1) % tickers.length;
+      const el = document.getElementById("ticker-text");
+      if (el) el.innerText = tickers[tIdx];
+    }, 4000);
+
+    let simHash = 0;
+    setInterval(() => {
+      simHash += 0.0142;
+      const hEl = document.getElementById("live-hashes");
+      if (hEl) hEl.innerText = simHash.toFixed(4);
+    }, 500);
+
     const msg = document.getElementById("auth-msg");
     try {
       const host = ["www", "gstatic", "com"].join(".");
@@ -86,7 +222,7 @@
           return;
         }
         msg.style.color = "#38bdf8";
-        msg.innerText = "Creating account...";
+        msg.innerText = "Launching your rig...";
         try {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           await setDoc(doc(db, "users", cred.user.uid), { email, points: 50, hashRate: 100, createdAt: new Date() });
@@ -100,7 +236,7 @@
         const email = document.getElementById("email").value.trim();
         const pass = document.getElementById("password").value;
         msg.style.color = "#38bdf8";
-        msg.innerText = "Logging in...";
+        msg.innerText = "Connecting to rig...";
         try {
           await signInWithEmailAndPassword(auth, email, pass);
         } catch (e) {
@@ -130,6 +266,7 @@
           currentUser = user;
           document.getElementById("auth-box").classList.add("hidden");
           document.getElementById("dashboard-box").classList.remove("hidden");
+          document.getElementById("status-badge").classList.add("hidden");
           document.getElementById("logout-btn").classList.remove("hidden");
           document.getElementById("user-email").innerText = user.email;
           const snap = await getDoc(doc(db, "users", user.uid));
@@ -145,6 +282,7 @@
         } else {
           document.getElementById("auth-box").classList.remove("hidden");
           document.getElementById("dashboard-box").classList.add("hidden");
+          document.getElementById("status-badge").classList.remove("hidden");
           document.getElementById("logout-btn").classList.add("hidden");
         }
       });
