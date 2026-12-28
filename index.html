@@ -1,48 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Earn in One | Cloud Hash & Ad Rewards</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #090d16; color: #f1f5f9; margin: 0; padding: 16px; text-align: center; }
-    .header { max-width: 480px; margin: 10px auto; display: flex; justify-content: space-between; align-items: center; }
-    .logo { font-size: 22px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; }
-    .logo span { color: #22c55e; }
-    .card { background: #131b2e; border: 1px solid #1e293b; max-width: 480px; margin: 16px auto; padding: 20px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
-    .stat-box { background: #090d16; border: 1px solid #1e293b; padding: 14px; border-radius: 10px; }
-    .stat-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
-    .stat-value { font-size: 22px; font-weight: bold; color: #22c55e; margin-top: 4px; }
-    .stat-value.blue { color: #38bdf8; }
-    input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #334155; background: #090d16; color: #fff; font-size: 14px; }
-    button { width: 100%; background: #22c55e; color: #052e16; font-weight: 700; font-size: 15px; border: none; padding: 13px; border-radius: 8px; cursor: pointer; margin-top: 8px; }
-    button.secondary { background: #1e293b; color: #e2e8f0; }
-    button.boost-btn { background: linear-gradient(90deg, #38bdf8, #22c55e); color: #090d16; }
-    .offerwall-box { background: #090d16; border: 1px dashed #334155; padding: 20px; border-radius: 10px; margin: 15px 0; }
-    .badge { display: inline-block; background: #1e293b; color: #38bdf8; padding: 4px 10px; border-radius: 20px; font-size: 12px; margin-bottom: 10px; }
-    .hidden { display: none; }
-    footer { max-width: 480px; margin: 25px auto; font-size: 12px; color: #64748b; line-height: 1.5; }
-    a { color: #38bdf8; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="logo">Earn<span>InOne</span> ⚡</div>
-    <button id="logout-btn" class="secondary hidden" style="width:auto; padding:6px 12px; font-size:12px;" onclick="logout()">Log Out</button>
-  </div>
-
-  <div id="auth-box" class="card">
-    <div class="badge">Free Cloud Hash & Ad Rewards</div>
-    <h2 style="margin:5px 0;">Start Earning in One Place</h2>
-    <p style="color:#94a3b8; font-size:14px;">Click ads, boost your virtual hash rate, and withdraw in Crypto or Vouchers.</p>
-    <input type="email" id="email" placeholder="Email Address" />
-    <input type="password" id="password" placeholder="Password (min 6 characters)" />
-    <button onclick="register()">Create Free Account (+50 Pts Bonus)</button>
-    <button class="secondary" onclick="login()">Log In to Dashboard</button>
-    <p id="auth-msg" style="color:#f87171; font-size:13px;"></p>
-  </div>
   <div id="dashboard-box" class="hidden">
     <div class="card">
       <div style="font-size:13px; color:#94a3b8;">Welcome back, <strong id="user-email" style="color:#fff;"></strong></div>
@@ -55,10 +10,10 @@
         <div class="stat-box">
           <div class="stat-label">Active Hash Power</div>
           <div class="stat-value blue" id="hash-rate">100 GH/s</div>
-          <div style="font-size:11px; color:#64748b;" id="miner-status">Miner Ready</div>
+          <div style="font-size:11px; color:#64748b;">Miner Ready</div>
         </div>
       </div>
-      <button class="boost-btn" onclick="scrollToAds()">⚡ Click Ads to Earn & Boost Speed</button>
+      <button id="boost-btn" class="boost-btn">⚡ Click Ads to Earn & Boost Speed</button>
     </div>
 
     <div class="card" id="ads-section">
@@ -78,7 +33,7 @@
         <option value="SA_Voucher">SA Airtime / 1Voucher (South Africa Only)</option>
       </select>
       <input type="text" id="wallet" placeholder="Enter FaucetPay Email, Lightning Address, or SA Cell Number" />
-      <button onclick="requestWithdraw()">Request Payout</button>
+      <button id="withdraw-btn">Request Payout</button>
       <p id="dash-msg" style="color:#38bdf8; font-size:13px;"></p>
     </div>
   </div>
@@ -90,78 +45,113 @@
   </footer>
 
   <script type="module">
-    const cdn = "https://gstatic.com";
-    const { initializeApp } = await import(cdn + "firebase-app.js");
-    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
-    const { getFirestore, doc, setDoc, getDoc, collection, addDoc } = await import(cdn + "firebase-firestore.js");
+    const msg = document.getElementById("auth-msg");
+    try {
+      const host = ["www", "gstatic", "com"].join(".");
+      const path = ["firebasejs", "10.12.0"].join("/");
+      const cdn = "https://" + host + "/" + path + "/";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
-      authDomain: "earn-in-one" + ".firebaseapp.com",
-      projectId: "earn-in-one",
-      storageBucket: "earn-in-one.firebasestorage.app",
-      messagingSenderId: "372255946456",
-      appId: "1:372255946456:web:dec58e67d0a659573e49ad",
-      measurementId: "G-7KHCC2SHST"
-    };
+      const { initializeApp } = await import(cdn + "firebase-app.js");
+      const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
+      const { getFirestore, doc, setDoc, getDoc, collection, addDoc } = await import(cdn + "firebase-firestore.js");
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    let currentUser = null;
-    let currentPoints = 0;
+      const firebaseConfig = {
+        apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
+        authDomain: ["earn-in-one", "firebaseapp", "com"].join("."),
+        projectId: "earn-in-one",
+        storageBucket: ["earn-in-one", "firebasestorage", "app"].join("."),
+        messagingSenderId: "372255946456",
+        appId: "1:372255946456:web:dec58e67d0a659573e49ad",
+        measurementId: "G-7KHCC2SHST"
+      };
 
-    window.scrollToAds = () => document.getElementById("ads-section").scrollIntoView({ behavior: "smooth" });
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      let currentUser = null;
+      let currentPoints = 0;
 
-    window.register = async () => {
-      const email = document.getElementById("email").value.trim();
-      const pass = document.getElementById("password").value;
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await setDoc(doc(db, "users", cred.user.uid), { email, points: 50, hashRate: 100, createdAt: new Date() });
-      } catch (e) { document.getElementById("auth-msg").innerText = e.message; }
-    };
+      msg.innerText = "";
 
-    window.login = async () => {
-      const email = document.getElementById("email").value.trim();
-      const pass = document.getElementById("password").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) { document.getElementById("auth-msg").innerText = e.message; }
-    };
+      document.getElementById("boost-btn").addEventListener("click", () => {
+        document.getElementById("ads-section").scrollIntoView({ behavior: "smooth" });
+      });
 
-    window.logout = () => signOut(auth);
-
-    window.requestWithdraw = async () => {
-      const method = document.getElementById("payout-method").value;
-      const wallet = document.getElementById("wallet").value.trim();
-      if (currentPoints < 1000) return alert("Minimum withdrawal is 1,000 Points.");
-      if (!wallet) return alert("Please enter your payout details.");
-      try {
-        await addDoc(collection(db, "withdrawals"), { uid: currentUser.uid, email: currentUser.email, method, wallet, points: currentPoints, status: "pending", date: new Date() });
-        document.getElementById("dash-msg").innerText = "✅ Payout request sent!";
-      } catch (e) { document.getElementById("dash-msg").innerText = "Error: " + e.message; }
-    };
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        currentUser = user;
-        document.getElementById("auth-box").classList.add("hidden");
-        document.getElementById("dashboard-box").classList.remove("hidden");
-        document.getElementById("logout-btn").classList.remove("hidden");
-        document.getElementById("user-email").innerText = user.email;
-        const snap = await getDoc(doc(db, "users", user.uid));
-        if (snap.exists()) {
-          currentPoints = snap.data().points;
-          document.getElementById("points").innerText = currentPoints;
-          document.getElementById("hash-rate").innerText = snap.data().hashRate + " GH/s";
+      document.getElementById("register-btn").addEventListener("click", async () => {
+        const email = document.getElementById("email").value.trim();
+        const pass = document.getElementById("password").value;
+        if (!email || pass.length < 6) {
+          msg.style.color = "#f87171";
+          msg.innerText = "Enter a valid email and a password of at least 6 characters.";
+          return;
         }
-      } else {
-        document.getElementById("auth-box").classList.remove("hidden");
-        document.getElementById("dashboard-box").classList.add("hidden");
-        document.getElementById("logout-btn").classList.add("hidden");
-      }
-    });
+        msg.style.color = "#38bdf8";
+        msg.innerText = "Creating account...";
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await setDoc(doc(db, "users", cred.user.uid), { email, points: 50, hashRate: 100, createdAt: new Date() });
+        } catch (e) {
+          msg.style.color = "#f87171";
+          msg.innerText = e.message;
+        }
+      });
+
+      document.getElementById("login-btn").addEventListener("click", async () => {
+        const email = document.getElementById("email").value.trim();
+        const pass = document.getElementById("password").value;
+        msg.style.color = "#38bdf8";
+        msg.innerText = "Logging in...";
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } catch (e) {
+          msg.style.color = "#f87171";
+          msg.innerText = e.message;
+        }
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+      document.getElementById("withdraw-btn").addEventListener("click", async () => {
+        const method = document.getElementById("payout-method").value;
+        const wallet = document.getElementById("wallet").value.trim();
+        const dashMsg = document.getElementById("dash-msg");
+        if (currentPoints < 1000) return alert("Minimum withdrawal is 1,000 Points.");
+        if (!wallet) return alert("Please enter your payout details.");
+        try {
+          await addDoc(collection(db, "withdrawals"), { uid: currentUser.uid, email: currentUser.email, method, wallet, points: currentPoints, status: "pending", date: new Date() });
+          dashMsg.innerText = "✅ Payout request sent!";
+        } catch (e) {
+          dashMsg.innerText = "Error: " + e.message;
+        }
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          currentUser = user;
+          document.getElementById("auth-box").classList.add("hidden");
+          document.getElementById("dashboard-box").classList.remove("hidden");
+          document.getElementById("logout-btn").classList.remove("hidden");
+          document.getElementById("user-email").innerText = user.email;
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists()) {
+            currentPoints = snap.data().points;
+            document.getElementById("points").innerText = currentPoints;
+            document.getElementById("hash-rate").innerText = snap.data().hashRate + " GH/s";
+          } else {
+            await setDoc(doc(db, "users", user.uid), { email: user.email, points: 50, hashRate: 100, createdAt: new Date() });
+            currentPoints = 50;
+            document.getElementById("points").innerText = 50;
+          }
+        } else {
+          document.getElementById("auth-box").classList.remove("hidden");
+          document.getElementById("dashboard-box").classList.add("hidden");
+          document.getElementById("logout-btn").classList.add("hidden");
+        }
+      });
+    } catch (err) {
+      msg.style.color = "#f87171";
+      msg.innerText = "Connection error: " + err.message;
+    }
   </script>
 </body>
 </html>
