@@ -17,8 +17,7 @@
     .stat-value { font-size: 22px; font-weight: bold; color: #22c55e; margin-top: 4px; }
     .stat-value.blue { color: #38bdf8; }
     input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #334155; background: #090d16; color: #fff; font-size: 14px; }
-    button { width: 100%; background: #22c55e; color: #052e16; font-weight: 700; font-size: 15px; border: none; padding: 13px; border-radius: 8px; cursor: pointer; margin-top: 8px; transition: 0.2s; }
-    button:hover { opacity: 0.9; }
+    button { width: 100%; background: #22c55e; color: #052e16; font-weight: 700; font-size: 15px; border: none; padding: 13px; border-radius: 8px; cursor: pointer; margin-top: 8px; }
     button.secondary { background: #1e293b; color: #e2e8f0; }
     button.boost-btn { background: linear-gradient(90deg, #38bdf8, #22c55e); color: #090d16; }
     .offerwall-box { background: #090d16; border: 1px dashed #334155; padding: 20px; border-radius: 10px; margin: 15px 0; }
@@ -29,13 +28,11 @@
   </style>
 </head>
 <body>
-
   <div class="header">
     <div class="logo">Earn<span>InOne</span> ⚡</div>
     <button id="logout-btn" class="secondary hidden" style="width:auto; padding:6px 12px; font-size:12px;" onclick="logout()">Log Out</button>
   </div>
 
-  <!-- Auth Card -->
   <div id="auth-box" class="card">
     <div class="badge">Free Cloud Hash & Ad Rewards</div>
     <h2 style="margin:5px 0;">Start Earning in One Place</h2>
@@ -46,11 +43,7 @@
     <button class="secondary" onclick="login()">Log In to Dashboard</button>
     <p id="auth-msg" style="color:#f87171; font-size:13px;"></p>
   </div>
-
-  <!-- Main Dashboard -->
   <div id="dashboard-box" class="hidden">
-    
-    <!-- Stats Card -->
     <div class="card">
       <div style="font-size:13px; color:#94a3b8;">Welcome back, <strong id="user-email" style="color:#fff;"></strong></div>
       <div class="grid">
@@ -68,50 +61,43 @@
       <button class="boost-btn" onclick="scrollToAds()">⚡ Click Ads to Earn & Boost Speed</button>
     </div>
 
-    <!-- Offerwall / Ad Click Card -->
     <div class="card" id="ads-section">
       <h3 style="margin-top:0;">📺 Sponsored Ads & Offerwall</h3>
       <p style="font-size:13px; color:#94a3b8;">Complete quick ad views or tasks below. Points credit automatically.</p>
       <div class="offerwall-box">
-        <!-- PASTE YOUR MONLIX OR TIMEWALL IFRAME CODE HERE ONCE APPROVED -->
-        <p style="color:#94a3b8; font-size:13px; margin:0;">
-          <strong>Ad Wall Ready for Connection</strong><br><br>
-          Once your live URL is approved on Monlix or TimeWall, paste your offerwall embed code right here.
-        </p>
+        <p style="color:#94a3b8; font-size:13px; margin:0;"><strong>Ad Wall Ready for Connection</strong><br><br>Paste your Monlix or TimeWall embed code here once approved.</p>
       </div>
     </div>
 
-    <!-- Withdraw Card -->
     <div class="card">
       <h3 style="margin-top:0;">💸 Withdraw Earnings</h3>
       <p style="font-size:13px; color:#94a3b8;">Minimum withdrawal: <strong>1,000 Points</strong></p>
       <select id="payout-method">
         <option value="FaucetPay">FaucetPay (Bitcoin / USDT)</option>
-        <option value="Lightning">Bitcoin Lightning Address (Speed / Wallet of Satoshi)</option>
+        <option value="Lightning">Bitcoin Lightning Address</option>
         <option value="SA_Voucher">SA Airtime / 1Voucher (South Africa Only)</option>
       </select>
       <input type="text" id="wallet" placeholder="Enter FaucetPay Email, Lightning Address, or SA Cell Number" />
       <button onclick="requestWithdraw()">Request Payout</button>
       <p id="dash-msg" style="color:#38bdf8; font-size:13px;"></p>
     </div>
-
   </div>
 
   <footer>
-    <strong>Earn in One</strong> is a simulated cloud-mining rewards platform. Users earn points by interacting with sponsored advertisements and offerwalls.<br><br>
-    <a href="#privacy" onclick="alert('Privacy Policy: Earn in One only collects your email address and payout details to manage your account and send rewards. We never sell your personal data.')">Privacy Policy</a> • 
-    <a href="#terms" onclick="alert('Terms of Service: Strictly one account per person/household. Using VPNs, proxies, bots, or auto-clickers will result in permanent account suspension.')">Terms of Service</a>
+    <strong>Earn in One</strong> is a simulated cloud-mining rewards platform.<br>
+    <a href="#privacy" onclick="alert('We only collect your email and payout address to process rewards.')">Privacy Policy</a> • 
+    <a href="#terms" onclick="alert('Strictly one account per user. Bots or VPNs will result in a ban.')">Terms of Service</a>
   </footer>
 
-  <!-- Firebase Connection -->
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from "https://gstatic.com";
+    const cdn = "https://gstatic.com";
+    const { initializeApp } = await import(cdn + "firebase-app.js");
+    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
+    const { getFirestore, doc, setDoc, getDoc, collection, addDoc } = await import(cdn + "firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
-      authDomain: "https://firebaseapp.com",
+      authDomain: "earn-in-one" + ".firebaseapp.com",
       projectId: "earn-in-one",
       storageBucket: "earn-in-one.firebasestorage.app",
       messagingSenderId: "372255946456",
@@ -149,22 +135,12 @@
     window.requestWithdraw = async () => {
       const method = document.getElementById("payout-method").value;
       const wallet = document.getElementById("wallet").value.trim();
-      if (currentPoints < 1000) return alert("You need at least 1,000 Points to withdraw.");
+      if (currentPoints < 1000) return alert("Minimum withdrawal is 1,000 Points.");
       if (!wallet) return alert("Please enter your payout details.");
       try {
-        await addDoc(collection(db, "withdrawals"), {
-          uid: currentUser.uid,
-          email: currentUser.email,
-          method,
-          wallet,
-          points: currentPoints,
-          status: "pending",
-          date: new Date()
-        });
-        document.getElementById("dash-msg").innerText = "✅ Payout request sent! Processing takes 24–48 hours.";
-      } catch (e) {
-        document.getElementById("dash-msg").innerText = "Error: " + e.message;
-      }
+        await addDoc(collection(db, "withdrawals"), { uid: currentUser.uid, email: currentUser.email, method, wallet, points: currentPoints, status: "pending", date: new Date() });
+        document.getElementById("dash-msg").innerText = "✅ Payout request sent!";
+      } catch (e) { document.getElementById("dash-msg").innerText = "Error: " + e.message; }
     };
 
     onAuthStateChanged(auth, async (user) => {
