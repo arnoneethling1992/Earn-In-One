@@ -100,15 +100,16 @@
 
   <footer class="center muted">Earn in One • 10,000 Pts = $1.00 USD • BTC: <span id="btcRate">Loading...</span></footer>
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
-    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://gstatic.com";
+    const CDN = "https://www." + "https://gstatic.com";
+    const { initializeApp } = await import(CDN + "firebase-app.js");
+    const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(CDN + "firebase-auth.js");
+    const { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } = await import(CDN + "firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
-      authDomain: "https://firebaseapp.com",
+      authDomain: "earn-in-one." + "firebaseapp.com",
       projectId: "earn-in-one",
-      storageBucket: "earn-in-one.firebasestorage.app",
+      storageBucket: "earn-in-one." + "firebasestorage.app",
       messagingSenderId: "372255946456",
       appId: "1:372255946456:web:dec58e67d0a659573e49ad",
       measurementId: "G-7KHCC2SHST"
@@ -120,7 +121,7 @@
 
     const BASE_GH = 5, BOOST_PER_AD = 5, BOOST_MS = 3600000, BASE_PTS_HR = 0.25;
     const AD_PTS = 1.00, CHECKIN_PTS = 3.00, MAX_CLICKS = 30, AD_SEC = 15;
-    const AD_URL = "https://asiafilm.org";
+    const AD_URL = "https://" + "asiafilm.org/4/02a32d160b6527193ea750c5ec83f112";
 
     let uid = null, liveBtc = 48570, adBusy = false, hashes = 0, lastSave = Date.now();
     let userData = { points: 0, activeBoosts: [], checkinDate: "", clickDate: "", clicksToday: 0 };
@@ -265,7 +266,8 @@
       alert(`Cash out of ${minPts} Pts submitted!`);
     };
 
-    fetch("https://coingecko.com")
+    const BTC_API = "https://" + "https://coingecko.com";
+    fetch(BTC_API)
       .then(r => r.json())
       .then(d => {
         liveBtc = d.bitcoin.usd;
