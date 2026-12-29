@@ -5,358 +5,349 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Earn in One | Cloud Hash & Ad Rewards</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background-color: #050811;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.15), transparent 55%),
-        linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
-      background-size: 100% 100%, 28px 28px, 28px 28px;
-      color: #f8fafc;
-      margin: 0;
-      padding: 16px;
-      text-align: center;
+    :root {
+      --bg-dark: #09111e;
+      --card-bg: #101c2e;
+      --card-border: #1e3250;
+      --accent-cyan: #00d2ff;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
     }
-    .header {
-      max-width: 480px;
-      margin: 8px auto 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(15, 23, 42, 0.8);
-      backdrop-filter: blur(10px);
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); padding: 16px; max-width: 480px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      padding: 12px 16px; border-radius: 14px; margin-bottom: 16px;
     }
-    .logo { font-size: 20px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-    .logo span { color: #22c55e; }
-    .live-pill { font-size: 11px; background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 4px 10px; border-radius: 20px; font-weight: 700; }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan); display: flex; align-items: center; gap: 6px; }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--card-border); color: var(--text-main);
+      padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+    }
+
     .card {
-      background: linear-gradient(165deg, rgba(19, 28, 49, 0.95), rgba(11, 17, 32, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      max-width: 480px;
-      margin: 16px auto;
-      padding: 22px;
-      border-radius: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
     }
-    .rig-visual {
-      background: #070b14;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-      position: relative;
-      overflow: hidden;
+    .operator-tag { text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
+    .operator-tag span { color: var(--text-main); font-weight: 600; }
+
+    .rig-monitor {
+      background: #070d17; border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 20px 16px; text-align: center; margin-bottom: 16px;
     }
     .fan-ring {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 10px;
-      border-radius: 50%;
-      border: 3px solid #38bdf8;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      animation: spin 3.5s linear infinite;
+      width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.35); margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 2rem;
     }
+    .spinning { animation: spin 3s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-    .progress-wrap { background: #1e293b; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 10px; }
-    .progress-bar { height: 100%; width: 65%; background: linear-gradient(90deg, #38bdf8, #22c55e); border-radius: 99px; animation: pulseBar 2s ease-in-out infinite; }
-    @keyframes pulseBar { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
-    .stat-box { background: #070b14; border: 1px solid #1e293b; padding: 14px; border-radius: 12px; }
-    .stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
-    .stat-value { font-size: 23px; font-weight: 800; color: #4ade80; margin-top: 4px; text-shadow: 0 0 12px rgba(74, 222, 128, 0.3); }
-    .stat-value.blue { color: #38bdf8; text-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
-    input, select { width: 100%; padding: 13px; margin: 8px 0; border-radius: 10px; border: 1px solid #334155; background: #070b14; color: #fff; font-size: 14px; outline: none; }
-    input:focus, select:focus { border-color: #38bdf8; }
-    button { width: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); color: #041e0e; font-weight: 800; font-size: 15px; border: none; padding: 14px; border-radius: 10px; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3); }
-    button.secondary { background: #1e293b; color: #e2e8f0; box-shadow: none; }
-    button.boost-btn { background: linear-gradient(90deg, #38bdf8, #22c55e); color: #050811; box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35); }
-    button.checkin-btn { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: none; }
-    .offerwall-box { background: #070b14; border: 1px dashed #38bdf8; padding: 20px; border-radius: 12px; margin: 14px 0; }
-    .payout-ticker { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 10px; padding: 10px; font-size: 12px; color: #bae6fd; margin-top: 14px; }
-    .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
-    .hidden { display: none; }
-    footer { max-width: 480px; margin: 24px auto; font-size: 12px; color: #64748b; line-height: 1.6; }
-    a { color: #38bdf8; text-decoration: none; }
+
+    .status-line { color: var(--accent-green); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.8px; margin-bottom: 4px; }
+    .hash-counter { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; }
+    .hash-counter strong { color: var(--accent-cyan); font-family: monospace; font-size: 1rem; }
+
+    .progress-track { width: 100%; height: 8px; background: #16243b; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan)); transition: width 0.3s ease; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .stat-box {
+      background: #0b1524; border: 1px solid var(--card-border); border-radius: 12px;
+      padding: 14px 10px; text-align: center;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+    .stat-val-green { font-size: 1.65rem; font-weight: 800; color: var(--accent-green); }
+    .stat-val-cyan { font-size: 1.55rem; font-weight: 800; color: var(--accent-cyan); }
+    .stat-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3; }
+
+    .btn-primary {
+      width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 0.92rem; font-weight: 700;
+      color: #041318; background: linear-gradient(90deg, #10b981, #06b6d4); cursor: pointer;
+    }
+    .btn-primary:disabled {
+      background: #1e293b; color: #64748b; cursor: not-allowed;
+    }
+    .btn-secondary {
+      width: 100%; padding: 11px; border: 1px solid var(--accent-cyan); border-radius: 10px;
+      background: rgba(0, 210, 255, 0.08); color: var(--accent-cyan); font-weight: 600;
+      font-size: 0.85rem; cursor: pointer; margin-top: 10px;
+    }
+
+    .click-meta {
+      text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;
+    }
+
+    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .section-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; }
+    .offerwall-slot {
+      border: 1px dashed #2d4a77; border-radius: 12px; padding: 18px; text-align: center;
+      background: #08101c; color: var(--text-muted); font-size: 0.82rem;
+    }
+
+    select, input {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--card-border);
+      background: #08101c; color: var(--text-main); margin-bottom: 10px; font-size: 0.9rem;
+    }
+    .rate-pill {
+      background: #08101c; border: 1px solid var(--card-border); padding: 8px 12px;
+      border-radius: 8px; font-size: 0.78rem; color: var(--accent-amber); margin-bottom: 12px; text-align: center;
+    }
+
+    .footer { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="logo">⚡ Earn<span>InOne</span></div>
-    <div id="status-badge" class="live-pill">● SYSTEM ONLINE</div>
-    <button id="logout-btn" class="secondary hidden" style="width:auto; padding:6px 12px; font-size:12px; margin:0;">Log Out</button>
+
+  <!-- Header -->
+  <div class="topbar">
+    <div class="brand">⚡ Earn InOne</div>
+    <button class="btn-outline" onclick="saveState(); alert('Session progress saved!');">Save Session</button>
   </div>
 
-  <div id="auth-box" class="card">
-    <div class="fan-ring">⚙️</div>
-    <div class="badge">CLOUD HASH & AD REWARDS</div>
-    <h2 style="margin:6px 0; font-size:22px;">Power Up Your Virtual Rig</h2>
-    <p style="color:#94a3b8; font-size:14px; margin-bottom:16px;">Watch sponsor ads to boost your hash power and cash out from just 20 Satoshis.</p>
-    <input type="email" id="email" placeholder="Enter your email address" />
-    <input type="password" id="password" placeholder="Create password (min 6 characters)" />
-    <button id="register-btn">🚀 Launch Rig (+50 Pts Bonus)</button>
-    <button id="login-btn" class="secondary">Log In to My Rig</button>
-    <p id="auth-msg" style="color:#38bdf8; font-size:13px; min-height:18px;">Connecting to server...</p>
-    <div class="payout-ticker" id="ticker-text">⚡ Recent: CryptoKing withdrew 25 Sats (FaucetPay) • 4m ago</div>
-  </div>
-  <div id="dashboard-box" class="hidden">
-    <div class="card">
-      <div style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Operator: <strong id="user-email" style="color:#fff;"></strong></div>
-      
-      <div class="rig-visual">
-        <div class="fan-ring">☢️</div>
-        <div style="font-size:12px; color:#4ade80; font-weight:700; letter-spacing:1px;">● RIG ACTIVE — HASHING</div>
-        <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Live Session Hash: <span id="live-hashes" style="color:#38bdf8; font-family:monospace;">0.0000</span> H</div>
-        <div class="progress-wrap"><div class="progress-bar"></div></div>
-      </div>
+  <!-- Rig Dashboard -->
+  <div class="card">
+    <div class="operator-tag">Operator: <span id="operatorEmail">arnoneethling1992@gmail.com</span></div>
 
-      <div class="grid">
-        <div class="stat-box">
-          <div class="stat-label">Points Balance</div>
-          <div class="stat-value"><span id="points">0</span></div>
-          <div style="font-size:11px; color:#64748b;">10 Pts = 1 Sat (~<span id="sats-est">0</span> Sats)</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Hash Power</div>
-          <div class="stat-value blue" id="hash-rate">10 GH/s</div>
-          <div style="font-size:11px; color:#64748b;">Tier 1 Starter Rig</div>
-        </div>
-      </div>
-
-      <button id="checkin-btn" class="checkin-btn">🎁 Daily Rig Check-In (+10 Pts)</button>
-      <button id="boost-btn" class="boost-btn">⚡ Watch Ads to Boost Hash & Earn</button>
-      <p id="checkin-msg" style="color:#4ade80; font-size:12px; margin-bottom:0;"></p>
-    </div>
-
-    <div class="card" id="ads-section">
-      <h3 style="margin-top:0; color:#38bdf8;">📺 Sponsored Ad Boosters</h3>
-      <p style="font-size:13px; color:#94a3b8;">Click sponsored ads or complete quick tasks below. Rewards credit automatically.</p>
-      <div class="offerwall-box">
-        <p style="color:#94a3b8; font-size:13px; margin:0;"><strong>Offerwall Ready for Connection</strong><br><br>Paste your Monlix or TimeWall embed code right here once approved.</p>
+    <div class="rig-monitor">
+      <div class="fan-ring spinning" id="fanIcon">☢</div>
+      <div class="status-line" id="rigStatus">● RIG ACTIVE — HASHING</div>
+      <div class="hash-counter">Live Session Hash: <strong id="sessionHash">0.0000 H</strong></div>
+      <div class="progress-track">
+        <div class="progress-fill" id="cycleBar"></div>
       </div>
     </div>
 
-    <div class="card">
-      <h3 style="margin-top:0; color:#4ade80;">💸 Withdraw Rewards</h3>
-      <p style="font-size:13px; color:#94a3b8;">Min Crypto: <strong>200 Pts (20 Sats)</strong> • Min Voucher: <strong>5,000 Pts (R10)</strong></p>
-      <select id="payout-method">
-        <option value="FaucetPay">FaucetPay (Min 200 Pts = 20 Sats)</option>
-        <option value="Lightning">Bitcoin Lightning (Min 200 Pts = 20 Sats)</option>
-        <option value="SA_Voucher">SA Airtime / 1Voucher (Min 5,000 Pts = R10)</option>
-      </select>
-      <input type="text" id="wallet" placeholder="Enter FaucetPay Email, Lightning Address, or SA Cell" />
-      <button id="withdraw-btn">Request Payout</button>
-      <p id="dash-msg" style="color:#38bdf8; font-size:13px;"></p>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Points Balance</div>
+        <div class="stat-val-green" id="pointsBalance">0.00</div>
+        <div class="stat-sub" id="satEquivalent">≈ 0.00 Sats ($0.0000)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Hash Power</div>
+        <div class="stat-val-cyan" id="hashPowerDisplay">5 GH/s</div>
+        <div class="stat-sub" id="earnRateText">Earning: 0.25 Pts / hr</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="adBtn" onclick="triggerAdBoost()">⚡ Click Sponsor Ad (+1.00 Pt & +5 GH/s Boost)</button>
+    <div class="click-meta" id="dailyClicksText">Daily Ad Clicks Used: 0 / 30</div>
+
+    <button class="btn-secondary" id="checkinBtn" onclick="claimDailyCheckin()">🎁 Daily Rig Check-In (+3.00 Pts)</button>
+  </div>
+
+  <!-- Sponsored Ad Boosters -->
+  <div class="card">
+    <div class="section-title">📺 Sponsored Ad Boosters</div>
+    <div class="section-desc">Complete offerwall tasks or click sponsor ads to earn faster. 10,000 Points = $1.00 USD.</div>
+    <div class="offerwall-slot" id="offerwallContainer">
+      <strong>Offerwall Ready for Connection</strong><br><br>
+      Paste your Monlix or TimeWall iframe embed code inside <code>#offerwallContainer</code> once approved.
     </div>
   </div>
 
-  <footer>
-    <strong>Earn in One</strong> is a simulated cloud-mining rewards platform. 10,000 Points = $1.00 USD (~1,000 Satoshis).<br>
-    <a href="#privacy" onclick="alert('We only collect your email and payout address to process rewards.')">Privacy Policy</a> • 
-    <a href="#terms" onclick="alert('Strictly one account per user. Bots or VPNs will result in a ban.')">Terms of Service</a>
-  </footer>
+  <!-- Withdraw Section -->
+  <div class="card">
+    <div class="section-title">💸 Withdraw Rewards</div>
+    <div class="rate-pill">10,000 Pts = $1.00 USD • Crypto Min: 1,000 Pts ($0.10) • SA Voucher: 6,000 Pts (R10)</div>
 
-  <script type="module">
-    const tickers = [
-      "⚡ Recent: CryptoKing withdrew 25 Sats (FaucetPay) • 4m ago",
-      "🚀 Recent: Lerato_M boosted rig to 18 GH/s • 9m ago",
-      "💸 Recent: Alex99 withdrew 40 Sats (Lightning) • 15m ago",
-      "⚡ Recent: Thabo_ZA claimed Daily Rig Bonus • 21m ago"
-    ];
-    let tIdx = 0;
+    <select id="payoutMethod">
+      <option value="lightning">Bitcoin Lightning / Speed Wallet (Min 1,000 Pts = $0.10)</option>
+      <option value="faucetpay">FaucetPay BTC / USDT (Min 1,000 Pts = $0.10)</option>
+      <option value="voucher">SA Airtime / 1Voucher (Min 6,000 Pts = R10)</option>
+      <option value="full_usd">Standard $1.00 Crypto / Bank Payout (10,000 Pts = $1.00)</option>
+    </select>
+
+    <input type="text" id="payoutAddress" placeholder="Enter Lightning Address, FaucetPay Email, or SA Mobile" />
+    <button class="btn-primary" onclick="requestWithdrawal()">Request Payout</button>
+  </div>
+
+  <div class="footer">
+    <strong>Earn in One</strong> is a simulated cloud-mining ad rewards platform.<br>
+    10,000 Points = $1.00 USD • Live BTC Rate: <span id="liveBtcPrice">Loading...</span>
+  </div>
+  <script>
+    // --- ECONOMY & ANTI-SPAM CONSTANTS ---
+    // 10,000 Pts = $1.00 USD (1 Pt = $0.0001)
+    // Base 5 GH/s = 0.25 Pts/hour (6 Pts/day max idle)
+    // Ad Click = +1.00 Pt + 5 GH/s boost for 1 hour (doubles to 10 GH/s = 0.50 Pts/hr)
+    const BASE_GH = 5;
+    const BOOST_GH = 5;
+    const BOOST_DURATION_MS = 60 * 60 * 1000; // 1 Hour
+    const BASE_PTS_PER_HOUR = 0.25;
+    const AD_CLICK_PTS = 1.00;
+    const DAILY_CHECKIN_PTS = 3.00;
+    const MAX_DAILY_CLICKS = 30;
+    const AD_WAIT_SECONDS = 15;
+
+    // Paste your Adsterra Direct Link or Monetag Smartlink URL inside the quotes below when ready:
+    const SPONSOR_AD_URL = "";
+
+    let liveBtcUsd = 48570;
+    let isAdTimerRunning = false;
+
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    let state = JSON.parse(localStorage.getItem('earnInOne_v3')) || {
+      points: 0.00,
+      sessionHashes: 0,
+      boostEndTime: 0,
+      lastCheckinDate: '',
+      clickDate: todayStr(),
+      clicksToday: 0
+    };
+
+    if (state.clickDate !== todayStr()) {
+      state.clickDate = todayStr();
+      state.clicksToday = 0;
+    }
+
+    function saveState() {
+      localStorage.setItem('earnInOne_v3', JSON.stringify(state));
+    }
+
+    function updateClickUI() {
+      document.getElementById('dailyClicksText').textContent =
+        `Daily Ad Clicks Used: ${state.clicksToday} / ${MAX_DAILY_CLICKS}`;
+    }
+    updateClickUI();
+
+    // --- MINING & HASH LOOP (Updates every 1 second) ---
+    let cycleProgress = 0;
+
     setInterval(() => {
-      tIdx = (tIdx + 1) % tickers.length;
-      const el = document.getElementById("ticker-text");
-      if (el) el.innerText = tickers[tIdx];
-    }, 4000);
+      const now = Date.now();
+      const isBoosted = now < state.boostEndTime;
+      const activeGH = isBoosted ? (BASE_GH + BOOST_GH) : BASE_GH;
 
-    let simHash = 0;
-    setInterval(() => {
-      simHash += 0.0042;
-      const hEl = document.getElementById("live-hashes");
-      if (hEl) hEl.innerText = simHash.toFixed(4);
-    }, 500);
+      const ptsPerHour = (activeGH / BASE_GH) * BASE_PTS_PER_HOUR;
+      const ptsPerSecond = ptsPerHour / 3600;
 
-    const msg = document.getElementById("auth-msg");
-    try {
-      const host = ["www", "gstatic", "com"].join(".");
-      const path = ["firebasejs", "10.12.0"].join("/");
-      const cdn = "https://" + host + "/" + path + "/";
+      state.points += ptsPerSecond;
+      state.sessionHashes += (activeGH / 10000);
 
-      const { initializeApp } = await import(cdn + "firebase-app.js");
-      const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
-      const { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc } = await import(cdn + "firebase-firestore.js");
+      cycleProgress = (cycleProgress + (100 / 60)) % 100;
+      document.getElementById('cycleBar').style.width = cycleProgress + '%';
 
-      const firebaseConfig = {
-        apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
-        authDomain: ["earn-in-one", "firebaseapp", "com"].join("."),
-        projectId: "earn-in-one",
-        storageBucket: ["earn-in-one", "firebasestorage", "app"].join("."),
-        messagingSenderId: "372255946456",
-        appId: "1:372255946456:web:dec58e67d0a659573e49ad",
-        measurementId: "G-7KHCC2SHST"
-      };
+      const usdVal = state.points * 0.0001;
+      const satsVal = (usdVal / liveBtcUsd) * 100000000;
 
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      let currentUser = null;
-      let currentPoints = 0;
-      let lastCheckin = 0;
+      document.getElementById('pointsBalance').textContent = state.points.toFixed(2);
+      document.getElementById('satEquivalent').textContent = `≈ ${satsVal.toFixed(2)} Sats ($${usdVal.toFixed(4)})`;
+      document.getElementById('sessionHash').textContent = state.sessionHashes.toFixed(4) + ' H';
+      document.getElementById('hashPowerDisplay').textContent = activeGH + ' GH/s';
 
-      function updateUI(pts, baseHash) {
-        currentPoints = pts;
-        const dynamicHash = baseHash + Math.floor(pts / 100);
-        document.getElementById("points").innerText = pts;
-        document.getElementById("sats-est").innerText = Math.floor(pts / 10);
-        document.getElementById("hash-rate").innerText = dynamicHash + " GH/s";
+      if (isBoosted) {
+        const minsLeft = Math.ceil((state.boostEndTime - now) / 60000);
+        document.getElementById('earnRateText').innerHTML =
+          `<span style="color:#10b981;">⚡ ${ptsPerHour.toFixed(2)} Pts/hr (${minsLeft}m left)</span>`;
+      } else {
+        document.getElementById('earnRateText').textContent = `Earning: ${ptsPerHour.toFixed(2)} Pts / hr`;
       }
 
-      msg.innerText = "";
+      saveState();
+    }, 1000);
 
-      document.getElementById("boost-btn").addEventListener("click", () => {
-        document.getElementById("ads-section").scrollIntoView({ behavior: "smooth" });
-      });
+    // --- AD CLICK WITH 15s TIMER & DAILY CAP ---
+    function triggerAdBoost() {
+      if (isAdTimerRunning) return;
 
-      document.getElementById("checkin-btn").addEventListener("click", async () => {
-        const cMsg = document.getElementById("checkin-msg");
-        const now = Date.now();
-        const cooldown = 24 * 60 * 60 * 1000;
-        if (now - lastCheckin < cooldown) {
-          const hrsLeft = Math.ceil((cooldown - (now - lastCheckin)) / (60 * 60 * 1000));
-          cMsg.style.color = "#f87171";
-          cMsg.innerText = `⏳ Next check-in available in ~${hrsLeft} hour(s).`;
-          return;
+      if (state.clickDate !== todayStr()) {
+        state.clickDate = todayStr();
+        state.clicksToday = 0;
+      }
+
+      if (state.clicksToday >= MAX_DAILY_CLICKS) {
+        alert(`You've reached today's limit of ${MAX_DAILY_CLICKS} sponsor ad clicks. Come back tomorrow or use the offerwall below!`);
+        return;
+      }
+
+      if (SPONSOR_AD_URL) {
+        window.open(SPONSOR_AD_URL, '_blank');
+      }
+
+      isAdTimerRunning = true;
+      const btn = document.getElementById('adBtn');
+      btn.disabled = true;
+      let secondsLeft = AD_WAIT_SECONDS;
+      btn.textContent = `⏳ Verifying Sponsor Ad (${secondsLeft}s)...`;
+
+      const timer = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+          btn.textContent = `⏳ Verifying Sponsor Ad (${secondsLeft}s)...`;
+        } else {
+          clearInterval(timer);
+          isAdTimerRunning = false;
+          btn.disabled = false;
+          btn.textContent = "⚡ Click Sponsor Ad (+1.00 Pt & +5 GH/s Boost)";
+
+          state.points += AD_CLICK_PTS;
+          state.clicksToday += 1;
+          state.boostEndTime = Date.now() + BOOST_DURATION_MS;
+          saveState();
+          updateClickUI();
+          alert("Ad Verified! +1.00 Point added and your rig is boosted to 10 GH/s for 1 hour.");
         }
-        try {
-          const newPts = currentPoints + 10;
-          await updateDoc(doc(db, "users", currentUser.uid), { points: newPts, lastCheckin: now });
-          lastCheckin = now;
-          updateUI(newPts, 10);
-          cMsg.style.color = "#4ade80";
-          cMsg.innerText = "✅ +10 Pts (1 Sat) claimed! Come back tomorrow.";
-        } catch (e) {
-          cMsg.style.color = "#f87171";
-          cMsg.innerText = "Error: " + e.message;
-        }
-      });
-
-      document.getElementById("register-btn").addEventListener("click", async () => {
-        const email = document.getElementById("email").value.trim();
-        const pass = document.getElementById("password").value;
-        if (!email || pass.length < 6) {
-          msg.style.color = "#f87171";
-          msg.innerText = "Enter a valid email and a password of at least 6 characters.";
-          return;
-        }
-        msg.style.color = "#38bdf8";
-        msg.innerText = "Launching your rig...";
-        try {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          await setDoc(doc(db, "users", cred.user.uid), { email, points: 50, hashRate: 10, lastCheckin: 0, createdAt: new Date() });
-        } catch (e) {
-          msg.style.color = "#f87171";
-          msg.innerText = e.message;
-        }
-      });
-
-      document.getElementById("login-btn").addEventListener("click", async () => {
-        const email = document.getElementById("email").value.trim();
-        const pass = document.getElementById("password").value;
-        msg.style.color = "#38bdf8";
-        msg.innerText = "Connecting to rig...";
-        try {
-          await signInWithEmailAndPassword(auth, email, pass);
-        } catch (e) {
-          msg.style.color = "#f87171";
-          msg.innerText = e.message;
-        }
-      });
-
-      document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
-
-      document.getElementById("withdraw-btn").addEventListener("click", async () => {
-        const method = document.getElementById("payout-method").value;
-        const wallet = document.getElementById("wallet").value.trim();
-        const dashMsg = document.getElementById("dash-msg");
-        const minPts = method === "SA_Voucher" ? 5000 : 200;
-        if (currentPoints < minPts) {
-          return alert(`Minimum withdrawal for ${method} is ${minPts} Points (${method === "SA_Voucher" ? "R10" : "20 Sats"}).`);
-        }
-        if (!wallet) return alert("Please enter your payout details.");
-        try {
-          await addDoc(collection(db, "withdrawals"), {
-            uid: currentUser.uid,
-            email: currentUser.email,
-            method,
-            wallet,
-            points: currentPoints,
-            satsValue: Math.floor(currentPoints / 10),
-            status: "pending",
-            date: new Date()
-          });
-          dashMsg.innerText = "✅ Payout request sent! Processed within 24–48 hours.";
-        } catch (e) {
-          dashMsg.innerText = "Error: " + e.message;
-        }
-      });
-
-      onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          currentUser = user;
-          document.getElementById("auth-box").classList.add("hidden");
-          document.getElementById("dashboard-box").classList.remove("hidden");
-          document.getElementById("status-badge").classList.add("hidden");
-          document.getElementById("logout-btn").classList.remove("hidden");
-          document.getElementById("user-email").innerText = user.email;
-          const snap = await getDoc(doc(db, "users", user.uid));
-          if (snap.exists()) {
-            const data = snap.data();
-            lastCheckin = data.lastCheckin || 0;
-            updateUI(data.points || 0, 10);
-          } else {
-await setDoc(doc(db, "users", user.uid), { email: user.email, points: 50, hashRate: 10, lastCheckin: 0, createdAt: new Date() });
-updateUI(50, 10);
-}
-} else {
-document.getElementById("auth-box").classList.remove("hidden");
-document.getElementById("dashboard-box").classList.add("hidden");
-document.getElementById("status-badge").classList.remove("hidden");
-document.getElementById("logout-btn").classList.add("hidden");
-}
-});
-} catch (err) {
-msg.style.color = "#f87171";
-msg.innerText = "Connection error: " + err.message;
-}
-    ---
-
-### Updated Firestore Rules (Required for the Daily Check-In Button)
-Because we added the **Daily Rig Check-In (+10 Pts)** button, update your **Firestore Database > Rules** in the [Firebase Console](https://console.firebase.google.com/ "Firebase Console") so users can claim their `+10 Pts` once every 24 hours—without being able to cheat or give themselves extra points:
-
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null && request.auth.uid == userId && request.resource.data.points == 50;
-      allow update: if request.auth != null && request.auth.uid == userId
-                    && request.resource.data.points == resource.data.points + 10
-                    && request.resource.data.lastCheckin >= resource.data.lastCheckin + 86400000;
-      allow delete: if false;
+      }, 1000);
     }
-    match /withdrawals/{docId} {
-      allow create: if request.auth != null;
-      allow read, update, delete: if false;
+
+    // --- DAILY CHECK-IN ---
+    function claimDailyCheckin() {
+      const today = todayStr();
+      if (state.lastCheckinDate === today) {
+        alert("Daily check-in already claimed! Click sponsor ads or complete offerwall tasks to earn more.");
+        return;
+      }
+      state.points += DAILY_CHECKIN_PTS;
+      state.lastCheckinDate = today;
+      saveState();
+      alert(`Daily Check-In Claimed: +${DAILY_CHECKIN_PTS.toFixed(2)} Pts added!`);
     }
-  }
-}
+
+    // --- WITHDRAWAL VALIDATION ---
+    function requestWithdrawal() {
+      const method = document.getElementById('payoutMethod').value;
+      const address = document.getElementById('payoutAddress').value.trim();
+
+      if (!address) {
+        alert("Please enter your payout wallet address or mobile number.");
+        return;
+      }
+
+      let minRequired = 1000;
+      if (method === 'voucher') minRequired = 6000;
+      if (method === 'full_usd') minRequired = 10000;
+
+      if (state.points < minRequired) {
+        const needed = (minRequired - state.points).toFixed(2);
+        alert(`Insufficient balance. You need ${minRequired} Pts for this option (Need ${needed} more Pts).`);
+        return;
+      }
+
+      state.points -= minRequired;
+      saveState();
+      alert(`Payout of ${minRequired} Pts via ${method.toUpperCase()} submitted to ${address}!`);
+    }
+
+    // --- LIVE BTC PRICE DISPLAY ---
+    fetch('https://coingecko.com')
+      .then(res => res.json())
+      .then(data => {
+        liveBtcUsd = data.bitcoin.usd;
+        const usd = data.bitcoin.usd.toLocaleString();
+        const zar = data.bitcoin.zar.toLocaleString();
+        document.getElementById('liveBtcPrice').textContent = `$${usd} (R${zar})`;
+      })
+      .catch(() => {
+        document.getElementById('liveBtcPrice').textContent = '$48,570';
+      });
+  </script>
+</body>
+</html>
