@@ -34,108 +34,72 @@
     .slot { border: 1px dashed #2d4a77; border-radius: 10px; padding: 16px; text-align: center; background: #070e19; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
-<body>
-
-  <div class="bar">
-    <div class="logo">⚡ Earn InOne</div>
-    <button class="btn-sm hidden" id="logoutBtn">Log Out</button>
-  </div>
-
-  <div class="box" id="authBox">
-    <h3 class="center" style="margin-bottom:6px;">Operator Sign In</h3>
-    <p class="center muted" style="margin-bottom:14px;">Sign in or register to sync your cloud mining points.</p>
-    <input type="email" id="emailInput" placeholder="Email address" />
-    <input type="password" id="passInput" placeholder="Password (min 6 chars)" />
-    <button class="btn" id="loginBtn">Sign In</button>
-    <button class="btn-alt" id="registerBtn">Create New Account</button>
-    <p class="center muted" id="authMsg" style="margin-top:10px;color:var(--amber);"></p>
-  </div>
-  <main id="appBox" class="hidden">
-    <section class="box">
-      <div class="center muted">User: <strong id="opEmail" style="color:var(--text);"></strong></div>
-      <div class="rig">
-        <div class="fan">☢</div>
-        <div style="color:var(--green);font-size:0.78rem;font-weight:700;">● RIG RUNNING</div>
-        <div class="muted" style="margin-top:4px;">Hashes: <strong id="hashVal" style="color:var(--cyan);">0.0000 H</strong></div>
-      </div>
-
-      <div class="grid">
-        <div class="stat">
-          <div class="muted" style="font-size:0.7rem;">BALANCE</div>
-          <div class="val-g" id="ptsVal">0.00</div>
-          <div class="muted" style="font-size:0.7rem;" id="satVal">≈ 0.00 Sats ($0.0000)</div>
-        </div>
-        <div class="stat">
-          <div class="muted" style="font-size:0.7rem;">SPEED</div>
-          <div class="val-c" id="ghVal">5 GH/s</div>
-          <div class="muted" style="font-size:0.7rem;" id="rateVal">0.25 Pts/hr</div>
-        </div>
-      </div>
-
-      <button class="btn" id="adBtn">⚡ Watch Sponsor Ad (+1.00 Pt & +5 GH/s)</button>
-      <div class="center muted" id="clicksVal" style="margin-top:6px;">Clicks Today: 0 / 30</div>
-      <button class="btn-alt" id="checkinBtn">🎁 Daily Bonus (+3.00 Pts)</button>
-    </section>
-
-    <section class="box">
-      <h4 style="margin-bottom:6px;">📺 Offerwall Tasks</h4>
-      <p class="muted" style="margin-bottom:10px;">10,000 Pts = $1.00 USD</p>
-      <div class="slot" id="offerwallContainer">Embed your offerwall iframe here</div>
-    </section>
-
-    <section class="box">
-      <h4 style="margin-bottom:8px;">💸 Cash Out</h4>
-      <div class="pill">Crypto Min: 1,000 Pts ($0.10) • SA Voucher: 6,000 Pts (R10)</div>
-      <select id="payMethod">
-        <option value="lightning">Lightning / Speed Wallet (1,000 Pts = $0.10)</option>
-        <option value="faucetpay">FaucetPay BTC / USDT (1,000 Pts = $0.10)</option>
-        <option value="voucher">SA Airtime / 1Voucher (6,000 Pts = R10)</option>
-        <option value="usd">Standard Payout (10,000 Pts = $1.00)</option>
-      </select>
-      <input type="text" id="payAddr" placeholder="Wallet address, FaucetPay email, or SA phone" />
-      <button class="btn" id="withdrawBtn">Submit Cash Out</button>
-    </section>
-  </main>
-
-  <footer class="center muted">Earn in One • 10,000 Pts = $1.00 USD • BTC: <span id="btcRate">Loading...</span></footer>
-  <script type="module">
-    const d = (s) => atob(s);
-    const { initializeApp } = await import(d("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXBwLmpz"));
-    const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(d("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXV0aC5qcw=="));
-    const { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } = await import(d("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtZmlyZXN0b3JlLmpz"));
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
-      authDomain: d("ZWFybi1pbi1vbmUuZmlyZWJhc2VhcHAuY29t"),
-      projectId: "earn-in-one",
-      storageBucket: d("ZWFybi1pbi1vbmUuZmlyZWJhc2VzdG9yYWdlLmFwcA=="),
-      messagingSenderId: "372255946456",
-      appId: "1:372255946456:web:dec58e67d0a659573e49ad",
-      measurementId: "G-7KHCC2SHST"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const BASE_GH = 5, BOOST_PER_AD = 5, BOOST_MS = 3600000, BASE_PTS_HR = 0.25;
+    // 24 Hours = 86,400,000 ms
+    const BASE_GH = 5, BOOST_PER_AD = 5, BOOST_MS = 86400000;
+    // 1.00 Pt/hr base -> 2.00 Pts/hr with 1 boost (~48 Pts/24h ≈ 10 Sats)
+    const BASE_PTS_HR = 1.00;
     const AD_PTS = 1.00, CHECKIN_PTS = 3.00, MAX_CLICKS = 30, AD_SEC = 15;
     const AD_URL = d("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC8wMmEzMmQxNjBiNjUyNzE5M2VhNzUwYzVlYzgzZjExMg==");
 
-    let uid = null, liveBtc = 48570, adBusy = false, hashes = 0, lastSave = Date.now();
-    let userData = { points: 0, activeBoosts: [], checkinDate: "", clickDate: "", clicksToday: 0 };
+    let uid = null, liveBtc = 48570, adBusy = false, lastSave = Date.now();
+    let userData = {
+      points: 0,
+      hashes: 0,
+      activeBoosts: [],
+      checkinDate: "",
+      clickDate: "",
+      clicksToday: 0,
+      lastTick: Date.now()
+    };
 
     const today = () => new Date().toISOString().split("T")[0];
     const $ = (id) => document.getElementById(id);
 
+    // Save locally immediately + sync to Firebase
     async function saveCloud() {
-      if (uid) await setDoc(doc(db, "users", uid), userData, { merge: true });
+      if (!uid) return;
+      userData.lastTick = Date.now();
+      localStorage.setItem("eio_" + uid, JSON.stringify(userData));
+      try {
+        await setDoc(doc(db, "users", uid), userData, { merge: true });
+      } catch (err) {
+        console.error("Cloud save failed:", err.message);
+      }
     }
 
+    // Calculate mining progress (including offline time between refreshes)
+    function processMining(now) {
+      const elapsedSec = Math.max(0, (now - (userData.lastTick || now)) / 1000);
+      userData.lastTick = now;
+
+      userData.activeBoosts = (userData.activeBoosts || []).filter((exp) => exp > now);
+      const count = userData.activeBoosts.length;
+      const gh = BASE_GH + (count * BOOST_PER_AD);
+      const ptsHr = (gh / BASE_GH) * BASE_PTS_HR;
+
+      userData.points += (ptsHr / 3600) * elapsedSec;
+      userData.hashes = (userData.hashes || 0) + (gh / 10000) * elapsedSec;
+
+      const usd = userData.points * 0.0001;
+      const sats = (usd / liveBtc) * 100000000;
+
+      $("ptsVal").textContent = userData.points.toFixed(4);
+      $("satVal").textContent = `≈ ${sats.toFixed(2)} Sats ($${usd.toFixed(4)})`;
+      $("hashVal").textContent = userData.hashes.toFixed(4) + " H";
+      $("ghVal").textContent = gh + " GH/s";
+
+      if (count > 0) {
+        const hrsLeft = ((Math.min(...userData.activeBoosts) - now) / 3600000).toFixed(1);
+        $("rateVal").textContent = `⚡ ${ptsHr.toFixed(2)} Pts/hr (${count}x • ${hrsLeft}h left)`;
+      } else {
+        $("rateVal").textContent = `${ptsHr.toFixed(2)} Pts/hr`;
+      }
+    }
     $("loginBtn").onclick = async () => {
       try {
         $("authMsg").textContent = "Signing in...";
         await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passInput").value);
+        $("authMsg").textContent = "";
       } catch (e) {
         $("authMsg").textContent = e.message;
       }
@@ -145,14 +109,14 @@
       try {
         $("authMsg").textContent = "Creating account...";
         await createUserWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passInput").value);
+        $("authMsg").textContent = "";
       } catch (e) {
         $("authMsg").textContent = e.message;
       }
     };
 
-    $("logoutBtn").onclick = () => {
-      signOut(auth);
-    };
+    $("logoutBtn").onclick = () => signOut(auth);
+
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         uid = user.uid;
@@ -161,22 +125,34 @@
         $("appBox").classList.remove("hidden");
         $("logoutBtn").classList.remove("hidden");
 
+        // 1. Load instant local backup first
+        const localRaw = localStorage.getItem("eio_" + uid);
+        if (localRaw) {
+          userData = { ...userData, ...JSON.parse(localRaw) };
+        }
+
+        // 2. Sync with Firestore
         try {
           const snap = await getDoc(doc(db, "users", uid));
           if (snap.exists()) {
-            userData = { ...userData, ...snap.data() };
-            if (!Array.isArray(userData.activeBoosts)) userData.activeBoosts = [];
+            const cloud = snap.data();
+            if ((cloud.points || 0) >= (userData.points || 0)) {
+              userData = { ...userData, ...cloud };
+            }
           }
-          if (userData.clickDate !== today()) {
-            userData.clickDate = today();
-            userData.clicksToday = 0;
-          }
-          await saveCloud();
         } catch (err) {
-          console.error("Firestore sync error:", err);
+          console.error("Firestore read error:", err.message);
+        }
+
+        if (!Array.isArray(userData.activeBoosts)) userData.activeBoosts = [];
+        if (userData.clickDate !== today()) {
+          userData.clickDate = today();
+          userData.clicksToday = 0;
         }
 
         $("clicksVal").textContent = `Clicks Today: ${userData.clicksToday} / ${MAX_CLICKS}`;
+        processMining(Date.now());
+        await saveCloud();
       } else {
         uid = null;
         $("authBox").classList.remove("hidden");
@@ -188,30 +164,18 @@
     setInterval(() => {
       if (!uid) return;
       const now = Date.now();
-      userData.activeBoosts = (userData.activeBoosts || []).filter((exp) => exp > now);
-      const count = userData.activeBoosts.length;
-      const gh = BASE_GH + (count * BOOST_PER_AD);
-      const ptsHr = (gh / BASE_GH) * BASE_PTS_HR;
+      processMining(now);
 
-      userData.points += ptsHr / 3600;
-      hashes += gh / 10000;
-
-      const usd = userData.points * 0.0001;
-      const sats = (usd / liveBtc) * 100000000;
-
-      $("ptsVal").textContent = userData.points.toFixed(2);
-      $("satVal").textContent = `≈ ${sats.toFixed(2)} Sats ($${usd.toFixed(4)})`;
-      $("hashVal").textContent = hashes.toFixed(4) + " H";
-      $("ghVal").textContent = gh + " GH/s";
-      $("rateVal").textContent = count > 0
-        ? `⚡ ${ptsHr.toFixed(2)} Pts/hr (${count}x boost, ${Math.ceil((Math.min(...userData.activeBoosts) - now) / 60000)}m)`
-        : `${ptsHr.toFixed(2)} Pts/hr`;
-
-      if (now - lastSave > 30000) {
+      if (now - lastSave > 15000) {
         lastSave = now;
         saveCloud();
       }
     }, 1000);
+
+    // Save right before page closes or refreshes
+    window.addEventListener("beforeunload", () => {
+      if (uid) localStorage.setItem("eio_" + uid, JSON.stringify(userData));
+    });
 
     $("adBtn").onclick = () => {
       if (adBusy || !uid) return;
@@ -229,9 +193,7 @@
       }
 
       let viewedTab = false;
-      const onVis = () => {
-        if (document.hidden) viewedTab = true;
-      };
+      const onVis = () => { if (document.hidden) viewedTab = true; };
       document.addEventListener("visibilitychange", onVis);
 
       adBusy = true;
@@ -259,8 +221,9 @@
           userData.activeBoosts.push(Date.now() + BOOST_MS);
           const newGH = BASE_GH + (userData.activeBoosts.length * BOOST_PER_AD);
           $("clicksVal").textContent = `Clicks Today: ${userData.clicksToday} / ${MAX_CLICKS}`;
+          processMining(Date.now());
           await saveCloud();
-          alert(`Verified! +1.00 Pt added & +5 GH/s stacked (Now ${newGH} GH/s)!`);
+          alert(`Verified! +1.00 Pt added & +5 GH/s stacked for 24h (Now ${newGH} GH/s)!`);
         }
       }, 1000);
     };
@@ -272,6 +235,7 @@
       }
       userData.points += CHECKIN_PTS;
       userData.checkinDate = today();
+      processMining(Date.now());
       await saveCloud();
       alert("Daily Bonus Claimed: +3.00 Pts!");
     };
@@ -280,17 +244,14 @@
       if (!uid) return;
       const method = $("payMethod").value;
       const addr = $("payAddr").value.trim();
-      if (!addr) {
-        return alert("Enter your payout address or mobile number.");
-      }
+      if (!addr) return alert("Enter your payout address or mobile number.");
 
       const minPts = method === "voucher" ? 6000 : (method === "usd" ? 10000 : 1000);
-      if (userData.points < minPts) {
-        return alert(`Need ${minPts} Pts for this payout option.`);
-      }
+      if (userData.points < minPts) return alert(`Need ${minPts} Pts for this payout option.`);
 
       try {
         userData.points -= minPts;
+        processMining(Date.now());
         await saveCloud();
         await addDoc(collection(db, "withdrawals"), {
           uid,
