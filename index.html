@@ -40,8 +40,9 @@
   </div>
 
   <div class="ad-box">
-    <iframe data-aa="2466808" src="https://a-ads.com" style="border:0px; padding:0; width:100%; height:auto; overflow:hidden; background-color: transparent;"></iframe>
+    <iframe data-aa="2466808" src="https://a-ads.com" style="border:0px; padding:0; width:100%; height:90px; overflow:hidden; background-color: transparent;"></iframe>
   </div>
+
   <div class="box" id="authBox">
     <h3 class="center" style="margin-bottom:6px;">Operator Sign In</h3>
     <p class="center muted" style="margin-bottom:14px;">Sign in or register to sync your cloud points.</p>
@@ -78,20 +79,16 @@
       <div class="center muted" id="clicksVal" style="margin-top:6px;">Clicks Today: 0 / 30</div>
       <button class="btn-alt" id="checkinBtn">🎁 Daily Bonus (+3.00 Pts)</button>
     </section>
-
     <section class="box center">
-      <h4 style="margin-bottom:4px;">🎡 Lucky Hash Wheel</h4>
-      <p class="muted">Win instant points or GH/s boosts (2 spins/hr)</p>
-      <div class="wheel-wrap">
-        <div class="pointer"></div>
-        <div class="wheel" id="spinWheel"></div>
-      </div>
+      <h4>🎡 Lucky Hash Wheel</h4>
+      <p class="muted">Win points or GH/s boosts (2 spins/hr)</p>
+      <div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="spinWheel"></div></div>
       <div class="muted" id="spinStatus" style="margin-bottom:8px;">Spins Available: 2 / 2</div>
       <button class="btn" id="spinBtn">🎯 Watch Ad & Spin Wheel</button>
     </section>
 
     <div class="ad-box">
-      <iframe data-aa="2466573" src="https://a-ads.com" style="border:0px; padding:0; width:100%; height:auto; overflow:hidden; background-color: transparent;"></iframe>
+      <iframe data-aa="2466573" src="https://a-ads.com" style="border:0;width:100%;height:90px;overflow:hidden;background:transparent;"></iframe>
     </div>
 
     <section class="box">
@@ -99,23 +96,22 @@
       <div class="pill">Crypto Min: 10,000 Pts ($0.10) • SA Voucher: 60,000 Pts (R10)</div>
       <select id="payMethod">
         <option value="lightning">Speed Wallet (10,000 Pts = $0.10)</option>
-        <option value="faucetpay">FaucetPay BTC / USDT (10,000 Pts = $0.10)</option>
+        <option value="faucetpay">FaucetPay (10,000 Pts = $0.10)</option>
         <option value="voucher">SA Airtime / 1Voucher (60,000 Pts = R10)</option>
         <option value="usd">Standard Payout (100,000 Pts = $1.00)</option>
       </select>
-      <input type="text" id="payAddr" placeholder="Wallet address, FaucetPay email, or SA phone" />
+      <input type="text" id="payAddr" placeholder="Wallet, FaucetPay email, or SA number" />
       <button class="btn" id="withdrawBtn">Submit Cash Out</button>
     </section>
   </main>
-
-  <footer class="center muted">Earn in One • 100,000 Pts = $1.00 USD • BTC: <span id="btcRate">Loading...</span></footer>
+  <footer class="center muted">Earn in One • 100,000 Pts = $1.00 • BTC: <span id="btcRate">Loading...</span></footer>
   <script type="module">
-    const dec = (str) => atob(str);
+    const dec = (s) => atob(s);
     const { initializeApp } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXBwLmpz"));
     const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXV0aC5qcw=="));
     const { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtZmlyZXN0b3JlLmpz"));
 
-    const cfg = {
+    const fbApp = initializeApp({
       apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
       authDomain: dec("ZWFybi1pbi1vbmUuZmlyZWJhc2VhcHAuY29t"),
       projectId: "earn-in-one",
@@ -123,11 +119,8 @@
       messagingSenderId: "372255946456",
       appId: "1:372255946456:web:dec58e67d0a659573e49ad",
       measurementId: "G-7KHCC2SHST"
-    };
-
-    const fbApp = initializeApp(cfg);
-    const fbAuth = getAuth(fbApp);
-    const fbDb = getFirestore(fbApp);
+    });
+    const fbAuth = getAuth(fbApp), fbDb = getFirestore(fbApp);
 
     const BASE_SPEED = 5, UNIT_BOOST = 1, DAY_MS = 86400000, BASE_RATE = 1.00;
     const AD_REWARD = 1.00, BONUS_REWARD = 3.00, DAILY_CAP = 30, WAIT_SEC = 15;
@@ -203,6 +196,7 @@
       updateRig(Date.now());
       if (Date.now() - lastSync > 15000) { lastSync = Date.now(); syncState(); }
     }, 1000);
+
     const runTask = (btn, wait, label, done) => {
       if (busyFlag || !currentUid) return;
       const win = window.open(nextLink(), "_blank");
@@ -261,7 +255,7 @@
       alert("Payout request submitted!");
     };
 
-    fetch("https://coingecko.com").then(r => r.json()).then(d => {
+    fetch(dec("aHR0cHM6Ly9hcGkuY29pbmdlY2tvLmNvbS9hcGkvdjMvc2ltcGxlL3ByaWNlP2lkcz1iaXRjb2luJnZzX2N1cnJlbmNpZXM9dXNkLHphcg==")).then(r => r.json()).then(d => {
       btcUsd = d.bitcoin.usd;
       el("btcRate").textContent = `$${d.bitcoin.usd.toLocaleString()} (R${d.bitcoin.zar.toLocaleString()})`;
     }).catch(() => { el("btcRate").textContent = "$48,570"; });
