@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Earn in One | Cloud Hash & Ad Rewards</title>
   <style>
-    :root {
-      --bg: #08101c; --card: #0f1b2d; --line: #1e3352;
-      --cyan: #00d2ff; --green: #10b981; --amber: #f59e0b;
-      --text: #f1f5f9; --muted: #94a3b8;
-    }
+    :root { --bg: #08101c; --card: #0f1b2d; --line: #1e3352; --cyan: #00d2ff; --green: #10b981; --amber: #f59e0b; --text: #f1f5f9; --muted: #94a3b8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; max-width: 460px; margin: 0 auto; }
     .bar, .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
@@ -24,7 +20,7 @@
     @keyframes spin { 100% { transform: rotate(360deg); } }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .stat { background: #0a1422; border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px; text-align: center; }
-    .val-g { font-size: 1.55rem; font-weight: 800; color: var(--green); }
+    .val-g { font-size: 1.45rem; font-weight: 800; color: var(--green); }
     .val-c { font-size: 1.45rem; font-weight: 800; color: var(--cyan); }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, var(--green), #06b6d4); color: #031318; }
     .btn:disabled { background: #1e293b; color: #64748b; }
@@ -32,252 +28,249 @@
     input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: #070e19; color: var(--text); margin-bottom: 10px; }
     .pill { background: #070e19; border: 1px solid var(--line); padding: 8px; border-radius: 8px; font-size: 0.76rem; color: var(--amber); text-align: center; margin-bottom: 10px; }
     .slot { border: 1px dashed #2d4a77; border-radius: 10px; padding: 16px; text-align: center; background: #070e19; font-size: 0.8rem; color: var(--muted); }
+    .wheel-wrap { position: relative; width: 160px; height: 160px; margin: 12px auto; }
+    .wheel { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--cyan); transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99); background: conic-gradient(#0ea5e9 0deg 72deg, #10b981 72deg 144deg, #f59e0b 144deg 216deg, #6366f1 216deg 288deg, #ec4899 288deg 360deg); }
+    .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 16px solid #fff; z-index: 2; }
   </style>
 </head>
-    // 24 Hours = 86,400,000 ms
-    const BASE_GH = 5, BOOST_PER_AD = 5, BOOST_MS = 86400000;
-    // 1.00 Pt/hr base -> 2.00 Pts/hr with 1 boost (~48 Pts/24h ≈ 10 Sats)
-    const BASE_PTS_HR = 1.00;
-    const AD_PTS = 1.00, CHECKIN_PTS = 3.00, MAX_CLICKS = 30, AD_SEC = 15;
-    const AD_URL = d("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC8wMmEzMmQxNjBiNjUyNzE5M2VhNzUwYzVlYzgzZjExMg==");
+<body>
+  <div class="bar">
+    <div class="logo">⚡ Earn InOne</div>
+    <button class="btn-sm hidden" id="logoutBtn">Log Out</button>
+  </div>
 
-    let uid = null, liveBtc = 48570, adBusy = false, lastSave = Date.now();
-    let userData = {
-      points: 0,
-      hashes: 0,
-      activeBoosts: [],
-      checkinDate: "",
-      clickDate: "",
-      clicksToday: 0,
-      lastTick: Date.now()
+  <div class="box" id="authBox">
+    <h3 class="center" style="margin-bottom:6px;">Operator Sign In</h3>
+    <p class="center muted" style="margin-bottom:14px;">Sign in or register to sync your cloud mining points.</p>
+    <input type="email" id="emailInput" placeholder="Email address" />
+    <input type="password" id="passInput" placeholder="Password (min 6 chars)" />
+    <button class="btn" id="loginBtn">Sign In</button>
+    <button class="btn-alt" id="registerBtn">Create New Account</button>
+    <p class="center muted" id="authMsg" style="margin-top:10px;color:var(--amber);"></p>
+  </div>
+
+  <main id="appBox" class="hidden">
+    <section class="box">
+      <div class="center muted">User: <strong id="opEmail" style="color:var(--text);"></strong></div>
+      <div class="rig">
+        <div class="fan">☢</div>
+        <div style="color:var(--green);font-size:0.78rem;font-weight:700;">● RIG RUNNING</div>
+        <div class="muted" style="margin-top:4px;">Hashes: <strong id="hashVal" style="color:var(--cyan);">0.0000 H</strong></div>
+      </div>
+
+      <div class="grid">
+        <div class="stat">
+          <div class="muted" style="font-size:0.7rem;">BALANCE</div>
+          <div class="val-g" id="ptsVal">0.0000</div>
+          <div class="muted" style="font-size:0.7rem;" id="satVal">≈ 0.00 Sats ($0.0000)</div>
+        </div>
+        <div class="stat">
+          <div class="muted" style="font-size:0.7rem;">SPEED</div>
+          <div class="val-c" id="ghVal">5 GH/s</div>
+          <div class="muted" style="font-size:0.7rem;" id="rateVal">1.00 Pts/hr</div>
+        </div>
+      </div>
+
+      <button class="btn" id="adBtn">⚡ Watch Sponsor Ad (+1.00 Pt & +5 GH/s)</button>
+      <div class="center muted" id="clicksVal" style="margin-top:6px;">Clicks Today: 0 / 30</div>
+      <div class="center muted" style="font-size:0.72rem;margin-top:4px;">Tip: If sponsor page doesn't load on mobile data, enable Secure DNS (1.1.1.1) in Chrome.</div>
+      <button class="btn-alt" id="checkinBtn">🎁 Daily Bonus (+3.00 Pts)</button>
+    </section>
+
+    <section class="box center">
+      <h4 style="margin-bottom:4px;">🎡 Lucky Hash Wheel</h4>
+      <p class="muted">Win instant points or GH/s boosts (2 spins/hr)</p>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <div class="wheel" id="spinWheel"></div>
+      </div>
+      <div class="muted" id="spinStatus" style="margin-bottom:8px;">Spins Available: 2 / 2</div>
+      <button class="btn" id="spinBtn">🎯 Watch Ad & Spin Wheel</button>
+    </section>
+
+    <section class="box">
+      <h4 style="margin-bottom:6px;">📺 Offerwall Tasks</h4>
+      <p class="muted" style="margin-bottom:10px;">10,000 Pts = $1.00 USD</p>
+      <div class="slot" id="offerwallContainer">Embed your offerwall iframe here</div>
+    </section>
+
+    <section class="box">
+      <h4 style="margin-bottom:8px;">💸 Cash Out</h4>
+      <div class="pill">Crypto Min: 1,000 Pts ($0.10) • SA Voucher: 6,000 Pts (R10)</div>
+      <select id="payMethod">
+        <option value="lightning">Lightning / Speed Wallet (1,000 Pts = $0.10)</option>
+        <option value="faucetpay">FaucetPay BTC / USDT (1,000 Pts = $0.10)</option>
+        <option value="voucher">SA Airtime / 1Voucher (6,000 Pts = R10)</option>
+        <option value="usd">Standard Payout (10,000 Pts = $1.00)</option>
+      </select>
+      <input type="text" id="payAddr" placeholder="Wallet address, FaucetPay email, or SA phone" />
+      <button class="btn" id="withdrawBtn">Submit Cash Out</button>
+    </section>
+  </main>
+
+  <footer class="center muted">Earn in One • 10,000 Pts = $1.00 USD • BTC: <span id="btcRate">Loading...</span></footer>
+  <script type="module">
+    const dec = (str) => atob(str);
+    const { initializeApp } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXBwLmpz"));
+    const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXV0aC5qcw=="));
+    const { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtZmlyZXN0b3JlLmpz"));
+
+    const cfg = {
+      apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
+      authDomain: dec("ZWFybi1pbi1vbmUuZmlyZWJhc2VhcHAuY29t"),
+      projectId: "earn-in-one",
+      storageBucket: dec("ZWFybi1pbi1vbmUuZmlyZWJhc2VzdG9yYWdlLmFwcA=="),
+      messagingSenderId: "372255946456",
+      appId: "1:372255946456:web:dec58e67d0a659573e49ad",
+      measurementId: "G-7KHCC2SHST"
     };
 
-    const today = () => new Date().toISOString().split("T")[0];
-    const $ = (id) => document.getElementById(id);
+    const fbApp = initializeApp(cfg);
+    const fbAuth = getAuth(fbApp);
+    const fbDb = getFirestore(fbApp);
 
-    // Save locally immediately + sync to Firebase
-    async function saveCloud() {
-      if (!uid) return;
-      userData.lastTick = Date.now();
-      localStorage.setItem("eio_" + uid, JSON.stringify(userData));
+    const BASE_SPEED = 5, UNIT_BOOST = 1, DAY_MS = 86400000, BASE_RATE = 1.00;
+    const AD_REWARD = 1.00, BONUS_REWARD = 3.00, DAILY_CAP = 30, WAIT_SEC = 15;
+    const AD_LINKS = [
+      dec("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC8wMmEzMmQxNjBiNjUyNzE5M2VhNzUwYzVlYzgzZjExMg==")
+    ];
+
+    let currentUid = null, btcUsd = 48570, busyFlag = false, lastSync = Date.now(), linkIdx = 0, degTotal = 0;
+    let state = { points: 0, hashes: 0, activeBoosts: [], spinTimes: [], checkinDate: "", clickDate: "", clicksToday: 0, lastTick: Date.now() };
+
+    const getDay = () => new Date().toISOString().split("T")[0];
+    const el = (id) => document.getElementById(id);
+    const nextLink = () => AD_LINKS[(linkIdx++) % AD_LINKS.length];
+
+    async function syncState() {
+      if (!currentUid) return;
+      state.lastTick = Date.now();
+      localStorage.setItem("eio_" + currentUid, JSON.stringify(state));
       try {
-        await setDoc(doc(db, "users", uid), userData, { merge: true });
-      } catch (err) {
-        console.error("Cloud save failed:", err.message);
+        await setDoc(doc(fbDb, "users", currentUid), state, { merge: true });
+        el("opEmail").textContent = `${fbAuth.currentUser.email} (☁️ Saved)`;
+      } catch (e) {
+        el("opEmail").textContent = `${fbAuth.currentUser.email} (⚠️ ${e.code || e.message})`;
       }
     }
 
-    // Calculate mining progress (including offline time between refreshes)
-    function processMining(now) {
-      const elapsedSec = Math.max(0, (now - (userData.lastTick || now)) / 1000);
-      userData.lastTick = now;
+    function updateRig(ts) {
+      const dt = Math.max(0, (ts - (state.lastTick || ts)) / 1000);
+      state.lastTick = ts;
+      state.activeBoosts = (state.activeBoosts || []).filter((t) => t > ts);
+      const speed = BASE_SPEED + (state.activeBoosts.length * UNIT_BOOST);
+      const rate = (speed / BASE_SPEED) * BASE_RATE;
 
-      userData.activeBoosts = (userData.activeBoosts || []).filter((exp) => exp > now);
-      const count = userData.activeBoosts.length;
-      const gh = BASE_GH + (count * BOOST_PER_AD);
-      const ptsHr = (gh / BASE_GH) * BASE_PTS_HR;
+      state.points = (Number(state.points) || 0) + (rate / 3600) * dt;
+      state.hashes = (Number(state.hashes) || 0) + (speed / 10000) * dt;
 
-      userData.points += (ptsHr / 3600) * elapsedSec;
-      userData.hashes = (userData.hashes || 0) + (gh / 10000) * elapsedSec;
+      const usdVal = state.points * 0.0001;
+      const satVal = (usdVal / btcUsd) * 100000000;
 
-      const usd = userData.points * 0.0001;
-      const sats = (usd / liveBtc) * 100000000;
+      el("ptsVal").textContent = state.points.toFixed(4);
+      el("satVal").textContent = `≈ ${satVal.toFixed(2)} Sats ($${usdVal.toFixed(4)})`;
+      el("hashVal").textContent = state.hashes.toFixed(4) + " H";
+      el("ghVal").textContent = speed + " GH/s";
 
-      $("ptsVal").textContent = userData.points.toFixed(4);
-      $("satVal").textContent = `≈ ${sats.toFixed(2)} Sats ($${usd.toFixed(4)})`;
-      $("hashVal").textContent = userData.hashes.toFixed(4) + " H";
-      $("ghVal").textContent = gh + " GH/s";
-
-      if (count > 0) {
-        const hrsLeft = ((Math.min(...userData.activeBoosts) - now) / 3600000).toFixed(1);
-        $("rateVal").textContent = `⚡ ${ptsHr.toFixed(2)} Pts/hr (${count}x • ${hrsLeft}h left)`;
+      if (state.activeBoosts.length > 0) {
+        const hrs = ((Math.min(...state.activeBoosts) - ts) / 3600000).toFixed(1);
+        el("rateVal").textContent = `⚡ ${rate.toFixed(2)} Pts/hr (${hrs}h left)`;
       } else {
-        $("rateVal").textContent = `${ptsHr.toFixed(2)} Pts/hr`;
+        el("rateVal").textContent = `${rate.toFixed(2)} Pts/hr`;
       }
     }
-    $("loginBtn").onclick = async () => {
-      try {
-        $("authMsg").textContent = "Signing in...";
-        await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passInput").value);
-        $("authMsg").textContent = "";
-      } catch (e) {
-        $("authMsg").textContent = e.message;
-      }
-    };
 
-    $("registerBtn").onclick = async () => {
-      try {
-        $("authMsg").textContent = "Creating account...";
-        await createUserWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passInput").value);
-        $("authMsg").textContent = "";
-      } catch (e) {
-        $("authMsg").textContent = e.message;
-      }
-    };
+    function spinsLeft() {
+      const ts = Date.now();
+      state.spinTimes = (state.spinTimes || []).filter((t) => ts - t < 3600000);
+      return 2 - state.spinTimes.length;
+    }
+    el("loginBtn").onclick = () => signInWithEmailAndPassword(fbAuth, el("emailInput").value.trim(), el("passInput").value).catch(e => el("authMsg").textContent = e.message);
+    el("registerBtn").onclick = () => createUserWithEmailAndPassword(fbAuth, el("emailInput").value.trim(), el("passInput").value).catch(e => el("authMsg").textContent = e.message);
+    el("logoutBtn").onclick = () => signOut(fbAuth);
 
-    $("logoutBtn").onclick = () => signOut(auth);
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        uid = user.uid;
-        $("opEmail").textContent = user.email;
-        $("authBox").classList.add("hidden");
-        $("appBox").classList.remove("hidden");
-        $("logoutBtn").classList.remove("hidden");
-
-        // 1. Load instant local backup first
-        const localRaw = localStorage.getItem("eio_" + uid);
-        if (localRaw) {
-          userData = { ...userData, ...JSON.parse(localRaw) };
-        }
-
-        // 2. Sync with Firestore
-        try {
-          const snap = await getDoc(doc(db, "users", uid));
-          if (snap.exists()) {
-            const cloud = snap.data();
-            if ((cloud.points || 0) >= (userData.points || 0)) {
-              userData = { ...userData, ...cloud };
-            }
-          }
-        } catch (err) {
-          console.error("Firestore read error:", err.message);
-        }
-
-        if (!Array.isArray(userData.activeBoosts)) userData.activeBoosts = [];
-        if (userData.clickDate !== today()) {
-          userData.clickDate = today();
-          userData.clicksToday = 0;
-        }
-
-        $("clicksVal").textContent = `Clicks Today: ${userData.clicksToday} / ${MAX_CLICKS}`;
-        processMining(Date.now());
-        await saveCloud();
-      } else {
-        uid = null;
-        $("authBox").classList.remove("hidden");
-        $("appBox").classList.add("hidden");
-        $("logoutBtn").classList.add("hidden");
-      }
+    onAuthStateChanged(fbAuth, async (u) => {
+      if (!u) { currentUid = null; el("authBox").classList.remove("hidden"); el("appBox").classList.add("hidden"); el("logoutBtn").classList.add("hidden"); return; }
+      currentUid = u.uid;
+      el("authBox").classList.add("hidden"); el("appBox").classList.remove("hidden"); el("logoutBtn").classList.remove("hidden");
+      const cached = localStorage.getItem("eio_" + currentUid);
+      if (cached) state = { ...state, ...JSON.parse(cached) };
+      const remote = await getDoc(doc(fbDb, "users", currentUid)).catch(() => null);
+      if (remote && remote.exists() && (remote.data().points || 0) >= (state.points || 0)) state = { ...state, ...remote.data() };
+      if (state.clickDate !== getDay()) { state.clickDate = getDay(); state.clicksToday = 0; }
+      el("clicksVal").textContent = `Clicks Today: ${state.clicksToday} / ${DAILY_CAP}`;
+      el("spinStatus").textContent = `Spins Available: ${spinsLeft()} / 2`;
+      updateRig(Date.now());
+      syncState();
     });
 
     setInterval(() => {
-      if (!uid) return;
-      const now = Date.now();
-      processMining(now);
-
-      if (now - lastSave > 15000) {
-        lastSave = now;
-        saveCloud();
-      }
+      if (!currentUid) return;
+      updateRig(Date.now());
+      if (Date.now() - lastSync > 15000) { lastSync = Date.now(); syncState(); }
     }, 1000);
-
-    // Save right before page closes or refreshes
-    window.addEventListener("beforeunload", () => {
-      if (uid) localStorage.setItem("eio_" + uid, JSON.stringify(userData));
-    });
-
-    $("adBtn").onclick = () => {
-      if (adBusy || !uid) return;
-      if (userData.clickDate !== today()) {
-        userData.clickDate = today();
-        userData.clicksToday = 0;
-      }
-      if (userData.clicksToday >= MAX_CLICKS) {
-        return alert("Daily limit of 30 ad clicks reached!");
-      }
-
-      const adWin = window.open(AD_URL, "_blank");
-      if (!adWin) {
-        return alert("Pop-up blocked! Allow pop-ups in your browser to view the sponsor ad.");
-      }
-
-      let viewedTab = false;
-      const onVis = () => { if (document.hidden) viewedTab = true; };
-      document.addEventListener("visibilitychange", onVis);
-
-      adBusy = true;
-      $("adBtn").disabled = true;
-      let sec = AD_SEC;
-      $("adBtn").textContent = `⏳ Viewing Ad (${sec}s)...`;
-
-      const t = setInterval(async () => {
-        sec--;
-        if (sec > 0) {
-          $("adBtn").textContent = `⏳ Viewing Ad (${sec}s)...`;
-        } else {
-          clearInterval(t);
-          document.removeEventListener("visibilitychange", onVis);
-          adBusy = false;
-          $("adBtn").disabled = false;
-          $("adBtn").textContent = "⚡ Watch Sponsor Ad (+1.00 Pt & +5 GH/s)";
-
-          if (!viewedTab) {
-            return alert("Verification failed: Stay on the opened ad tab before returning.");
-          }
-
-          userData.points += AD_PTS;
-          userData.clicksToday += 1;
-          userData.activeBoosts.push(Date.now() + BOOST_MS);
-          const newGH = BASE_GH + (userData.activeBoosts.length * BOOST_PER_AD);
-          $("clicksVal").textContent = `Clicks Today: ${userData.clicksToday} / ${MAX_CLICKS}`;
-          processMining(Date.now());
-          await saveCloud();
-          alert(`Verified! +1.00 Pt added & +5 GH/s stacked for 24h (Now ${newGH} GH/s)!`);
-        }
+    const runTask = (btn, wait, label, done) => {
+      if (busyFlag || !currentUid) return;
+      const win = window.open(nextLink(), "_blank");
+      if (!win) return alert("Allow pop-ups first.");
+      let seen = false, left = wait;
+      const vis = () => { if (document.hidden) seen = true; };
+      document.addEventListener("visibilitychange", vis);
+      busyFlag = true; btn.disabled = true; btn.textContent = `⏳ ${left}s...`;
+      const iv = setInterval(async () => {
+        if (--left > 0) { btn.textContent = `⏳ ${left}s...`; return; }
+        clearInterval(iv); document.removeEventListener("visibilitychange", vis);
+        busyFlag = false; btn.disabled = false; btn.textContent = label;
+        if (!seen) return alert("Keep the ad tab open during the timer.");
+        await done();
       }, 1000);
     };
 
-    $("checkinBtn").onclick = async () => {
-      if (!uid) return;
-      if (userData.checkinDate === today()) {
-        return alert("Already claimed today's bonus!");
-      }
-      userData.points += CHECKIN_PTS;
-      userData.checkinDate = today();
-      processMining(Date.now());
-      await saveCloud();
-      alert("Daily Bonus Claimed: +3.00 Pts!");
-    };
-
-    $("withdrawBtn").onclick = async () => {
-      if (!uid) return;
-      const method = $("payMethod").value;
-      const addr = $("payAddr").value.trim();
-      if (!addr) return alert("Enter your payout address or mobile number.");
-
-      const minPts = method === "voucher" ? 6000 : (method === "usd" ? 10000 : 1000);
-      if (userData.points < minPts) return alert(`Need ${minPts} Pts for this payout option.`);
-
-      try {
-        userData.points -= minPts;
-        processMining(Date.now());
-        await saveCloud();
-        await addDoc(collection(db, "withdrawals"), {
-          uid,
-          email: auth.currentUser.email,
-          method,
-          address: addr,
-          points: minPts,
-          status: "pending",
-          createdAt: serverTimestamp()
-        });
-        alert(`Cash out of ${minPts} Pts submitted!`);
-      } catch (err) {
-        userData.points += minPts;
-        alert("Withdrawal error: " + err.message);
-      }
-    };
-
-    fetch(d("aHR0cHM6Ly9hcGkuY29pbmdlY2tvLmNvbS9hcGkvdjMvc2ltcGxlL3ByaWNlP2lkcz1iaXRjb2luJnZzX2N1cnJlbmNpZXM9dXNkLHphcg=="))
-      .then((r) => r.json())
-      .then((data) => {
-        liveBtc = data.bitcoin.usd;
-        $("btcRate").textContent = `$${data.bitcoin.usd.toLocaleString()} (R${data.bitcoin.zar.toLocaleString()})`;
-      })
-      .catch(() => {
-        $("btcRate").textContent = "$48,570";
+    el("adBtn").onclick = () => {
+      if (state.clicksToday >= DAILY_CAP) return alert("Daily limit reached.");
+      runTask(el("adBtn"), WAIT_SEC, "⚡ Watch Sponsor Ad (+1.00 Pt & +5 GH/s)", async () => {
+        state.points += AD_REWARD; state.clicksToday++;
+        for (let i = 0; i < 5; i++) state.activeBoosts.push(Date.now() + DAY_MS);
+        el("clicksVal").textContent = `Clicks Today: ${state.clicksToday} / ${DAILY_CAP}`;
+        updateRig(Date.now()); await syncState();
       });
+    };
+
+    el("spinBtn").onclick = () => {
+      if (spinsLeft() <= 0) return alert("No spins left this hour.");
+      runTask(el("spinBtn"), 10, "🎯 Watch Ad & Spin Wheel", async () => {
+        const tiers = [[2, 3600000, 0, "+2 GH/s (1h)"], [5, 3600000, 0, "+5 GH/s (1h)"], [0, 0, 0.5, "+0.50 Pts"], [10, 7200000, 0, "+10 GH/s (2h)"], [0, 0, 5, "JACKPOT +5 Pts"]];
+        const r = Math.random() * 100, idx = r < 45 ? 0 : r < 75 ? 1 : r < 90 ? 2 : r < 98 ? 3 : 4;
+        degTotal += 1440 + idx * 72 + 36; el("spinWheel").style.transform = `rotate(${degTotal}deg)`;
+        state.spinTimes.push(Date.now()); state.points += tiers[idx][2];
+        for (let i = 0; i < tiers[idx][0]; i++) state.activeBoosts.push(Date.now() + tiers[idx][1]);
+        el("spinStatus").textContent = `Spins Available: ${spinsLeft()} / 2`;
+        updateRig(Date.now()); await syncState();
+        setTimeout(() => alert("Won: " + tiers[idx][3]), 3600);
+      });
+    };
+    el("checkinBtn").onclick = async () => {
+      if (!currentUid || state.checkinDate === getDay()) return alert("Daily bonus already claimed.");
+      state.points += BONUS_REWARD; state.checkinDate = getDay();
+      updateRig(Date.now()); await syncState(); alert("Claimed +3.00 Pts!");
+    };
+
+    el("withdrawBtn").onclick = async () => {
+      if (!currentUid) return;
+      const m = el("payMethod").value, target = el("payAddr").value.trim();
+      if (!target) return alert("Enter a payout address or number.");
+      const reqPts = m === "voucher" ? 6000 : m === "usd" ? 10000 : 1000;
+      if (state.points < reqPts) return alert(`You need ${reqPts} Pts.`);
+      state.points -= reqPts; updateRig(Date.now()); await syncState();
+      await addDoc(collection(fbDb, "withdrawals"), { uid: currentUid, email: fbAuth.currentUser.email, method: m, address: target, points: reqPts, status: "pending", createdAt: serverTimestamp() });
+      alert("Payout request submitted!");
+    };
+
+    fetch("https://coingecko.com").then(r => r.json()).then(d => {
+      btcUsd = d.bitcoin.usd;
+      el("btcRate").textContent = `$${d.bitcoin.usd.toLocaleString()} (R${d.bitcoin.zar.toLocaleString()})`;
+    }).catch(() => { el("btcRate").textContent = "$48,570"; });
   </script>
 </body>
 </html>
+
