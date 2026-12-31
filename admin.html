@@ -59,19 +59,21 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
-    import { getFirestore, collection, getDocs, doc, updateDoc, orderBy, query } from "https://gstatic.com";
+    const dec = (s) => atob(s);
+    const { initializeApp } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXBwLmpz"));
+    const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXV0aC5qcw=="));
+    const { getFirestore, collection, getDocs, doc, updateDoc, orderBy, query } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtZmlyZXN0b3JlLmpz"));
 
     const ADMIN_UID = "o6zx2LHOR2MV7J0xOSRzY0n4l1i1";
 
     const app = initializeApp({
       apiKey: "AIzaSyDfmGavHvJHsCyLzhJSgRlA19RV8IymLHE",
-      authDomain: "https://firebaseapp.com",
+      authDomain: dec("ZWFybi1pbi1vbmUuZmlyZWJhc2VhcHAuY29t"),
       projectId: "earn-in-one",
-      storageBucket: "earn-in-one.firebasestorage.app",
+      storageBucket: dec("ZWFybi1pbi1vbmUuZmlyZWJhc2VzdG9yYWdlLmFwcA=="),
       messagingSenderId: "372255946456",
-      appId: "1:372255946456:web:dec58e67d0a659573e49ad"
+      appId: "1:372255946456:web:dec58e67d0a659573e49ad",
+      measurementId: "G-7KHCC2SHST"
     });
     const auth = getAuth(app), db = getFirestore(app);
     const el = (id) => document.getElementById(id);
@@ -97,36 +99,40 @@
     });
 
     async function loadAdminData() {
-      const wSnap = await getDocs(query(collection(db, "withdrawals"), orderBy("createdAt", "desc")));
-      el("payCount").textContent = wSnap.size;
-      el("withdrawTable").innerHTML = wSnap.empty ? "<tr><td colspan='5'>No payout requests yet.</td></tr>" : "";
-      wSnap.forEach((d) => {
-        const w = d.data();
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${w.email}<br><small style="color:#00d2ff">${w.address}</small></td>
-          <td>${w.method}</td>
-          <td>${Number(w.points || 0).toLocaleString()}</td>
-          <td>${w.status}</td>
-          <td>${w.status === "pending" ? `<button class="btn" onclick="markPaid('${d.id}')">Mark Paid</button>` : "✅ Paid"}</td>
-        `;
-        el("withdrawTable").appendChild(tr);
-      });
+      try {
+        const wSnap = await getDocs(query(collection(db, "withdrawals"), orderBy("createdAt", "desc")));
+        el("payCount").textContent = wSnap.size;
+        el("withdrawTable").innerHTML = wSnap.empty ? "<tr><td colspan='5'>No payout requests yet.</td></tr>" : "";
+        wSnap.forEach((d) => {
+          const w = d.data();
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${w.email}<br><small style="color:#00d2ff">${w.address}</small></td>
+            <td>${w.method}</td>
+            <td>${Number(w.points || 0).toLocaleString()}</td>
+            <td>${w.status}</td>
+            <td>${w.status === "pending" ? `<button class="btn" onclick="markPaid('${d.id}')">Mark Paid</button>` : "✅ Paid"}</td>
+          `;
+          el("withdrawTable").appendChild(tr);
+        });
 
-      const uSnap = await getDocs(collection(db, "users"));
-      el("userCount").textContent = uSnap.size;
-      el("userTable").innerHTML = uSnap.empty ? "<tr><td colspan='4'>No users found yet.</td></tr>" : "";
-      uSnap.forEach((d) => {
-        const u = d.data();
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><small>${d.id}</small></td>
-          <td>${Number(u.points || 0).toFixed(4)}</td>
-          <td>${u.clicksToday || 0} / 30</td>
-          <td>${(u.activeBoosts || []).length}</td>
-        `;
-        el("userTable").appendChild(tr);
-      });
+        const uSnap = await getDocs(collection(db, "users"));
+        el("userCount").textContent = uSnap.size;
+        el("userTable").innerHTML = uSnap.empty ? "<tr><td colspan='4'>No users found yet.</td></tr>" : "";
+        uSnap.forEach((d) => {
+          const u = d.data();
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><small>${d.id}</small></td>
+            <td>${Number(u.points || 0).toFixed(4)}</td>
+            <td>${u.clicksToday || 0} / 30</td>
+            <td>${(u.activeBoosts || []).length}</td>
+          `;
+          el("userTable").appendChild(tr);
+        });
+      } catch (err) {
+        alert("Error loading data: " + err.message);
+      }
     }
 
     window.markPaid = async (docId) => {
