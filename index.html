@@ -28,8 +28,9 @@
     input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: #070e19; color: var(--text); margin-bottom: 10px; }
     .pill { background: #070e19; border: 1px solid var(--line); padding: 8px; border-radius: 8px; font-size: 0.76rem; color: var(--amber); text-align: center; margin-bottom: 10px; }
     .ad-box { background: #070e19; border: 1px solid var(--line); border-radius: 10px; padding: 6px; margin-bottom: 14px; text-align: center; overflow: hidden; }
-    .wheel-wrap { position: relative; width: 160px; height: 160px; margin: 12px auto; }
-    .wheel { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--cyan); transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99); background: conic-gradient(#0ea5e9 0deg 72deg, #10b981 72deg 144deg, #f59e0b 144deg 216deg, #6366f1 216deg 288deg, #ec4899 288deg 360deg); }
+    .wheel-wrap { position: relative; width: 185px; height: 185px; margin: 14px auto; }
+    .wheel { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--cyan); transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99); background: conic-gradient(#0ea5e9 0deg 72deg, #10b981 72deg 144deg, #f59e0b 144deg 216deg, #6366f1 216deg 288deg, #ec4899 288deg 360deg); }
+    .w-lbl { position: absolute; top: 50%; left: 50%; transform-origin: 0 0; font-size: 0.68rem; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.85); pointer-events: none; white-space: nowrap; }
     .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 16px solid #fff; z-index: 2; }
   </style>
 </head>
@@ -39,9 +40,14 @@
     <button class="btn-sm hidden" id="logoutBtn">Log Out</button>
   </div>
 
+  <!-- BEGIN AADS AD UNIT 2466808 -->
   <div class="ad-box">
-    <iframe data-aa="2466808" src="https://a-ads.com" style="border:0px; padding:0; width:100%; height:90px; overflow:hidden; background-color: transparent;"></iframe>
+    <div id="frame" style="width: 100%; margin: auto; position: relative; z-index: 99998;">
+      <iframe data-aa='2466808' src='https://a-ads.com'
+        style='border:0; padding:0; width:70%; height:auto; overflow:hidden; display:block; margin:auto'></iframe>
+    </div>
   </div>
+  <!-- END AADS AD UNIT 2466808 -->
 
   <div class="box" id="authBox">
     <h3 class="center" style="margin-bottom:6px;">Operator Sign In</h3>
@@ -82,13 +88,22 @@
     <section class="box center">
       <h4>🎡 Lucky Hash Wheel</h4>
       <p class="muted">Win points or GH/s boosts (2 spins/hr)</p>
-      <div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="spinWheel"></div></div>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <div class="wheel" id="spinWheel">
+          <span class="w-lbl" style="transform: rotate(-54deg) translate(24px, -50%);">+2 GH/s</span>
+          <span class="w-lbl" style="transform: rotate(18deg) translate(24px, -50%);">+5 GH/s</span>
+          <span class="w-lbl" style="transform: rotate(90deg) translate(24px, -50%);">+0.5 Pt</span>
+          <span class="w-lbl" style="transform: rotate(162deg) translate(22px, -50%);">+10 GH/s</span>
+          <span class="w-lbl" style="transform: rotate(234deg) translate(26px, -50%);">+5 Pts</span>
+        </div>
+      </div>
       <div class="muted" id="spinStatus" style="margin-bottom:8px;">Spins Available: 2 / 2</div>
       <button class="btn" id="spinBtn">🎯 Watch Ad & Spin Wheel</button>
     </section>
 
     <div class="ad-box">
-      <iframe data-aa="2466573" src="https://ad.a-ads.com/2466808?size=Adaptive" style="border:0;width:100%;height:90px;overflow:hidden;background:transparent;"></iframe>
+      <iframe data-aa="2466573" src="https://a-ads.com" style="border:0;width:70%;height:auto;overflow:hidden;background:transparent;display:block;margin:auto;"></iframe>
     </div>
 
     <section class="box">
@@ -104,6 +119,7 @@
       <button class="btn" id="withdrawBtn">Submit Cash Out</button>
     </section>
   </main>
+
   <footer class="center muted">Earn in One • 100,000 Pts = $1.00 • BTC: <span id="btcRate">Loading...</span></footer>
   <script type="module">
     const dec = (s) => atob(s);
@@ -126,7 +142,7 @@
     const AD_REWARD = 1.00, BONUS_REWARD = 3.00, DAILY_CAP = 30, WAIT_SEC = 15;
     const AD_LINKS = [dec("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC8wMmEzMmQxNjBiNjUyNzE5M2VhNzUwYzVlYzgzZjExMg==")];
 
-    let currentUid = null, btcUsd = 48570, busyFlag = false, lastSync = Date.now(), linkIdx = 0, degTotal = 0;
+    let currentUid = null, btcUsd = 48570, busyFlag = false, lastSync = Date.now(), linkIdx = 0, spinCount = 0;
     let state = { points: 0, hashes: 0, activeBoosts: [], spinTimes: [], checkinDate: "", clickDate: "", clicksToday: 0, lastTick: Date.now() };
 
     const getDay = () => new Date().toISOString().split("T")[0];
@@ -227,9 +243,17 @@
     el("spinBtn").onclick = () => {
       if (spinsLeft() <= 0) return alert("No spins left this hour.");
       runTask(el("spinBtn"), 10, "🎯 Watch Ad & Spin Wheel", async () => {
-        const tiers = [[2, 3600000, 0, "+2 GH/s (1h)"], [5, 3600000, 0, "+5 GH/s (1h)"], [0, 0, 0.5, "+0.50 Pts"], [10, 7200000, 0, "+10 GH/s (2h)"], [0, 0, 5, "JACKPOT +5 Pts"]];
+        const tiers = [
+          [2, 3600000, 0, "+2 GH/s (1h)"],
+          [5, 3600000, 0, "+5 GH/s (1h)"],
+          [0, 0, 0.5, "+0.50 Pts"],
+          [10, 7200000, 0, "+10 GH/s (2h)"],
+          [0, 0, 5, "JACKPOT +5 Pts"]
+        ];
         const r = Math.random() * 100, idx = r < 45 ? 0 : r < 75 ? 1 : r < 90 ? 2 : r < 98 ? 3 : 4;
-        degTotal += 1440 + idx * 72 + 36; el("spinWheel").style.transform = `rotate(${degTotal}deg)`;
+        spinCount++;
+        const targetDeg = (spinCount * 1440) + (360 - (idx * 72 + 36));
+        el("spinWheel").style.transform = `rotate(${targetDeg}deg)`;
         state.spinTimes.push(Date.now()); state.points += tiers[idx][2];
         for (let i = 0; i < tiers[idx][0]; i++) state.activeBoosts.push(Date.now() + tiers[idx][1]);
         el("spinStatus").textContent = `Spins Available: ${spinsLeft()} / 2`;
