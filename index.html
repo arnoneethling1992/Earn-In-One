@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Earn in One | Cloud Hash & Ad Rewards</title>
+  <title>Earn in One | Cloud Hash</title>
   <style>
     :root { --bg: #08101c; --card: #0f1b2d; --line: #1e3352; --cyan: #00d2ff; --green: #10b981; --amber: #f59e0b; --text: #f1f5f9; --muted: #94a3b8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
@@ -27,7 +27,7 @@
     .btn-alt { width: 100%; padding: 10px; border: 1px solid var(--cyan); border-radius: 10px; background: rgba(0,210,255,0.08); color: var(--cyan); font-weight: 600; cursor: pointer; margin-top: 8px; }
     input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: #070e19; color: var(--text); margin-bottom: 10px; }
     .pill { background: #070e19; border: 1px solid var(--line); padding: 8px; border-radius: 8px; font-size: 0.76rem; color: var(--amber); text-align: center; margin-bottom: 10px; }
-    .slot { border: 1px dashed #2d4a77; border-radius: 10px; padding: 16px; text-align: center; background: #070e19; font-size: 0.8rem; color: var(--muted); }
+    .ad-box { background: #070e19; border: 1px solid var(--line); border-radius: 10px; padding: 6px; margin-bottom: 14px; text-align: center; overflow: hidden; }
     .wheel-wrap { position: relative; width: 160px; height: 160px; margin: 12px auto; }
     .wheel { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--cyan); transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99); background: conic-gradient(#0ea5e9 0deg 72deg, #10b981 72deg 144deg, #f59e0b 144deg 216deg, #6366f1 216deg 288deg, #ec4899 288deg 360deg); }
     .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 16px solid #fff; z-index: 2; }
@@ -39,9 +39,12 @@
     <button class="btn-sm hidden" id="logoutBtn">Log Out</button>
   </div>
 
+  <div class="ad-box">
+    <iframe data-aa="2466808" src="https://a-ads.com" style="border:0px; padding:0; width:100%; height:auto; overflow:hidden; background-color: transparent;"></iframe>
+  </div>
   <div class="box" id="authBox">
     <h3 class="center" style="margin-bottom:6px;">Operator Sign In</h3>
-    <p class="center muted" style="margin-bottom:14px;">Sign in or register to sync your cloud mining points.</p>
+    <p class="center muted" style="margin-bottom:14px;">Sign in or register to sync your cloud points.</p>
     <input type="email" id="emailInput" placeholder="Email address" />
     <input type="password" id="passInput" placeholder="Password (min 6 chars)" />
     <button class="btn" id="loginBtn">Sign In</button>
@@ -62,7 +65,7 @@
         <div class="stat">
           <div class="muted" style="font-size:0.7rem;">BALANCE</div>
           <div class="val-g" id="ptsVal">0.0000</div>
-          <div class="muted" style="font-size:0.7rem;" id="satVal">≈ 0.00 Sats ($0.0000)</div>
+          <div class="muted" style="font-size:0.7rem;" id="satVal">≈ 0.00 Sats ($0.00000)</div>
         </div>
         <div class="stat">
           <div class="muted" style="font-size:0.7rem;">SPEED</div>
@@ -73,7 +76,6 @@
 
       <button class="btn" id="adBtn">⚡ Watch Sponsor Ad (+1.00 Pt & +5 GH/s)</button>
       <div class="center muted" id="clicksVal" style="margin-top:6px;">Clicks Today: 0 / 30</div>
-      <div class="center muted" style="font-size:0.72rem;margin-top:4px;">Tip: If sponsor page doesn't load on mobile data, enable Secure DNS (1.1.1.1) in Chrome.</div>
       <button class="btn-alt" id="checkinBtn">🎁 Daily Bonus (+3.00 Pts)</button>
     </section>
 
@@ -88,27 +90,25 @@
       <button class="btn" id="spinBtn">🎯 Watch Ad & Spin Wheel</button>
     </section>
 
-    <section class="box">
-      <h4 style="margin-bottom:6px;">📺 Offerwall Tasks</h4>
-      <p class="muted" style="margin-bottom:10px;">10,000 Pts = $1.00 USD</p>
-      <div class="slot" id="offerwallContainer">Embed your offerwall iframe here</div>
-    </section>
+    <div class="ad-box">
+      <iframe data-aa="2466573" src="https://a-ads.com" style="border:0px; padding:0; width:100%; height:auto; overflow:hidden; background-color: transparent;"></iframe>
+    </div>
 
     <section class="box">
       <h4 style="margin-bottom:8px;">💸 Cash Out</h4>
-      <div class="pill">Crypto Min: 1,000 Pts ($0.10) • SA Voucher: 6,000 Pts (R10)</div>
+      <div class="pill">Crypto Min: 10,000 Pts ($0.10) • SA Voucher: 60,000 Pts (R10)</div>
       <select id="payMethod">
-        <option value="lightning">Lightning / Speed Wallet (1,000 Pts = $0.10)</option>
-        <option value="faucetpay">FaucetPay BTC / USDT (1,000 Pts = $0.10)</option>
-        <option value="voucher">SA Airtime / 1Voucher (6,000 Pts = R10)</option>
-        <option value="usd">Standard Payout (10,000 Pts = $1.00)</option>
+        <option value="lightning">Speed Wallet (10,000 Pts = $0.10)</option>
+        <option value="faucetpay">FaucetPay BTC / USDT (10,000 Pts = $0.10)</option>
+        <option value="voucher">SA Airtime / 1Voucher (60,000 Pts = R10)</option>
+        <option value="usd">Standard Payout (100,000 Pts = $1.00)</option>
       </select>
       <input type="text" id="payAddr" placeholder="Wallet address, FaucetPay email, or SA phone" />
       <button class="btn" id="withdrawBtn">Submit Cash Out</button>
     </section>
   </main>
 
-  <footer class="center muted">Earn in One • 10,000 Pts = $1.00 USD • BTC: <span id="btcRate">Loading...</span></footer>
+  <footer class="center muted">Earn in One • 100,000 Pts = $1.00 USD • BTC: <span id="btcRate">Loading...</span></footer>
   <script type="module">
     const dec = (str) => atob(str);
     const { initializeApp } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXBwLmpz"));
@@ -131,9 +131,7 @@
 
     const BASE_SPEED = 5, UNIT_BOOST = 1, DAY_MS = 86400000, BASE_RATE = 1.00;
     const AD_REWARD = 1.00, BONUS_REWARD = 3.00, DAILY_CAP = 30, WAIT_SEC = 15;
-    const AD_LINKS = [
-      dec("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC8wMmEzMmQxNjBiNjUyNzE5M2VhNzUwYzVlYzgzZjExMg==")
-    ];
+    const AD_LINKS = [dec("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC8wMmEzMmQxNjBiNjUyNzE5M2VhNzUwYzVlYzgzZjExMg==")];
 
     let currentUid = null, btcUsd = 48570, busyFlag = false, lastSync = Date.now(), linkIdx = 0, degTotal = 0;
     let state = { points: 0, hashes: 0, activeBoosts: [], spinTimes: [], checkinDate: "", clickDate: "", clicksToday: 0, lastTick: Date.now() };
@@ -164,20 +162,16 @@
       state.points = (Number(state.points) || 0) + (rate / 3600) * dt;
       state.hashes = (Number(state.hashes) || 0) + (speed / 10000) * dt;
 
-      const usdVal = state.points * 0.0001;
+      const usdVal = state.points * 0.00001;
       const satVal = (usdVal / btcUsd) * 100000000;
 
       el("ptsVal").textContent = state.points.toFixed(4);
-      el("satVal").textContent = `≈ ${satVal.toFixed(2)} Sats ($${usdVal.toFixed(4)})`;
+      el("satVal").textContent = `≈ ${satVal.toFixed(2)} Sats ($${usdVal.toFixed(5)})`;
       el("hashVal").textContent = state.hashes.toFixed(4) + " H";
       el("ghVal").textContent = speed + " GH/s";
-
-      if (state.activeBoosts.length > 0) {
-        const hrs = ((Math.min(...state.activeBoosts) - ts) / 3600000).toFixed(1);
-        el("rateVal").textContent = `⚡ ${rate.toFixed(2)} Pts/hr (${hrs}h left)`;
-      } else {
-        el("rateVal").textContent = `${rate.toFixed(2)} Pts/hr`;
-      }
+      el("rateVal").textContent = state.activeBoosts.length > 0
+        ? `⚡ ${rate.toFixed(2)} Pts/hr (${((Math.min(...state.activeBoosts) - ts) / 3600000).toFixed(1)}h left)`
+        : `${rate.toFixed(2)} Pts/hr`;
     }
 
     function spinsLeft() {
@@ -249,6 +243,7 @@
         setTimeout(() => alert("Won: " + tiers[idx][3]), 3600);
       });
     };
+
     el("checkinBtn").onclick = async () => {
       if (!currentUid || state.checkinDate === getDay()) return alert("Daily bonus already claimed.");
       state.points += BONUS_REWARD; state.checkinDate = getDay();
@@ -259,7 +254,7 @@
       if (!currentUid) return;
       const m = el("payMethod").value, target = el("payAddr").value.trim();
       if (!target) return alert("Enter a payout address or number.");
-      const reqPts = m === "voucher" ? 6000 : m === "usd" ? 10000 : 1000;
+      const reqPts = m === "voucher" ? 60000 : m === "usd" ? 100000 : 10000;
       if (state.points < reqPts) return alert(`You need ${reqPts} Pts.`);
       state.points -= reqPts; updateRig(Date.now()); await syncState();
       await addDoc(collection(fbDb, "withdrawals"), { uid: currentUid, email: fbAuth.currentUser.email, method: m, address: target, points: reqPts, status: "pending", createdAt: serverTimestamp() });
@@ -273,4 +268,3 @@
   </script>
 </body>
 </html>
-
