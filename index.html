@@ -27,11 +27,16 @@
     .btn-alt { width: 100%; padding: 10px; border: 1px solid var(--cyan); border-radius: 10px; background: rgba(0,210,255,0.08); color: var(--cyan); font-weight: 600; cursor: pointer; margin-top: 8px; }
     input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: #070e19; color: var(--text); margin-bottom: 10px; }
     .pill { background: #070e19; border: 1px solid var(--line); padding: 8px; border-radius: 8px; font-size: 0.76rem; color: var(--amber); text-align: center; margin-bottom: 10px; }
-    .ad-box { background: #070e19; border: 1px solid var(--line); border-radius: 10px; padding: 6px; margin-bottom: 14px; text-align: center; overflow: hidden; }
     .wheel-wrap { position: relative; width: 185px; height: 185px; margin: 14px auto; }
     .wheel { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--cyan); transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99); background: conic-gradient(#0ea5e9 0deg 72deg, #10b981 72deg 144deg, #f59e0b 144deg 216deg, #6366f1 216deg 288deg, #ec4899 288deg 360deg); }
     .w-lbl { position: absolute; top: 50%; left: 50%; transform-origin: 0 0; font-size: 0.68rem; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.85); pointer-events: none; white-space: nowrap; }
     .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 16px solid #fff; z-index: 2; }
+    .link-btn { background: none; border: none; color: var(--cyan); text-decoration: underline; cursor: pointer; font-size: 0.78rem; margin: 0 6px; }
+    .modal { position: fixed; inset: 0; background: rgba(4,9,17,0.88); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 99999; }
+    .modal-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; max-width: 440px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 18px; text-align: left; }
+    .modal-card h3 { color: var(--cyan); margin-bottom: 10px; }
+    .modal-card h4 { color: var(--green); margin: 12px 0 4px; font-size: 0.9rem; }
+    .modal-card p { color: var(--muted); font-size: 0.8rem; line-height: 1.45; margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -41,22 +46,26 @@
   </div>
 
 <!-- BEGIN AADS AD UNIT 2466808 -->
-
 <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
-          <iframe data-aa='2466808' src='//acceptable.a-ads.com/2466808/?size=Adaptive'
-                            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
-        </div>
-
+  <iframe data-aa='2466808' src='https://a-ads.com'
+    style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+</div>
 <!-- END AADS AD UNIT 2466808 -->
 
   <div class="box" id="authBox">
     <h3 class="center" style="margin-bottom:6px;">Operator Sign In</h3>
-    <p class="center muted" style="margin-bottom:14px;">Sign in or register to sync your cloud points.</p>
+    <p class="center muted" style="margin-bottom:10px;">Sign in or register to sync your cloud points.</p>
+    <div class="pill">🎁 New Accounts Get +100.00 Pts Sign-Up Bonus!</div>
     <input type="email" id="emailInput" placeholder="Email address" />
     <input type="password" id="passInput" placeholder="Password (min 6 chars)" />
     <button class="btn" id="loginBtn">Sign In</button>
-    <button class="btn-alt" id="registerBtn">Create New Account</button>
-    <p class="center muted" id="authMsg" style="margin-top:10px;color:var(--amber);"></p>
+    <button class="btn-alt" id="registerBtn">Create New Account (+100 Pts)</button>
+    <p class="center muted" style="margin-top:10px;font-size:0.74rem;">
+      By signing in or registering, you agree to our
+      <button type="button" class="link-btn" onclick="openLegal('terms')">Terms & Conditions</button> and
+      <button type="button" class="link-btn" onclick="openLegal('privacy')">Privacy Policy</button>.
+    </p>
+    <p class="center muted" id="authMsg" style="margin-top:8px;color:var(--amber);"></p>
   </div>
 
   <main id="appBox" class="hidden">
@@ -116,7 +125,56 @@
     </section>
   </main>
 
-  <footer class="center muted">Earn in One • 100,000 Pts = $1.00 • BTC: <span id="btcRate">Loading...</span></footer>
+  <footer class="center muted" style="padding-bottom:12px;">
+    <div>Earn in One • 100,000 Pts = $1.00 • BTC: <span id="btcRate">Loading...</span></div>
+    <div style="margin-top:6px;">
+      <button type="button" class="link-btn" onclick="openLegal('terms')">Terms & Conditions</button> •
+      <button type="button" class="link-btn" onclick="openLegal('privacy')">Privacy Policy</button>
+    </div>
+  </footer>
+
+  <div id="legalModal" class="modal hidden" onclick="if(event.target===this)closeLegal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="legalTitle">Legal</h3>
+        <button class="btn-sm" onclick="closeLegal()">✕ Close</button>
+      </div>
+      <div id="legalBody"></div>
+    </div>
+  </div>
+  <script>
+    const LEGAL_TEXT = {
+      terms: `
+        <h4>1. Virtual Rewards Simulation</h4>
+        <p>Earn in One is an ad-supported virtual cloud-hash rewards platform. Displayed GH/s speeds and hashes represent virtual loyalty points and do not constitute physical cryptocurrency mining hardware.</p>
+        <h4>2. Points & Sign-Up Bonus</h4>
+        <p>100,000 Points equal $1.00 USD in reward value. New accounts receive a one-time +100.00 Pts welcome bonus. Points have no cash value until minimum payout thresholds are met and verified.</p>
+        <h4>3. Fair Use & Anti-Fraud</h4>
+        <p>Only one account per person or household is permitted. Using bots, VPNs/proxies to bypass ad timers, automated clickers, or multiple accounts to farm bonuses will result in permanent suspension and forfeiture of points.</p>
+        <h4>4. Payouts & Availability</h4>
+        <p>Cash-out requests (Speed Wallet, FaucetPay, SA Airtime/1Voucher, or Standard USD) are manually reviewed and subject to ad-revenue verification. We reserve the right to adjust point rates, daily limits, or rewards at any time.</p>
+      `,
+      privacy: `
+        <h4>1. Information We Collect (POPIA & GDPR)</h4>
+        <p>We collect your email address for account authentication, your virtual balance/activity logs, and the payout destination (wallet address, FaucetPay email, or South African mobile number) you submit when requesting a withdrawal.</p>
+        <h4>2. How We Use Your Data</h4>
+        <p>Your information is used strictly to sync your cloud progress, prevent duplicate account abuse, and process reward payouts. We never sell or rent your personal details to third parties.</p>
+        <h4>3. Third-Party Services & Ads</h4>
+        <p>Authentication and database storage are powered by Google Firebase. Our pages display third-party advertisements (such as A-ADS and sponsor links) that may use cookies or anonymous identifiers to serve and measure ads.</p>
+        <h4>4. Data Retention & Rights</h4>
+        <p>In accordance with South Africa's Protection of Personal Information Act (POPIA), you may request access to or deletion of your account data at any time by discontinuing use and contacting site administration.</p>
+      `
+    };
+    function openLegal(type) {
+      document.getElementById("legalTitle").textContent = type === "terms" ? "Terms & Conditions" : "Privacy Policy";
+      document.getElementById("legalBody").innerHTML = LEGAL_TEXT[type];
+      document.getElementById("legalModal").classList.remove("hidden");
+    }
+    function closeLegal() {
+      document.getElementById("legalModal").classList.add("hidden");
+    }
+  </script>
+
   <script type="module">
     const dec = (s) => atob(s);
     const { initializeApp } = await import(dec("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjIvZmlyZWJhc2UtYXBwLmpz"));
@@ -135,11 +193,16 @@
     const fbAuth = getAuth(fbApp), fbDb = getFirestore(fbApp);
 
     const BASE_SPEED = 5, UNIT_BOOST = 1, DAY_MS = 86400000, BASE_RATE = 1.00;
-    const AD_REWARD = 1.00, BONUS_REWARD = 3.00, DAILY_CAP = 30, WAIT_SEC = 15;
+    const AD_REWARD = 1.00, BONUS_REWARD = 3.00, WELCOME_BONUS = 100.00, DAILY_CAP = 30, WAIT_SEC = 15;
     const AD_LINKS = [dec("aHR0cHM6Ly9hc2lhZmlsbS5vcmcvNC8wMmEzMmQxNjBiNjUyNzE5M2VhNzUwYzVlYzgzZjExMg==")];
 
+    const freshState = (pts = 0) => ({
+      points: pts, hashes: 0, activeBoosts: [], spinTimes: [],
+      checkinDate: "", clickDate: "", clicksToday: 0, welcomeClaimed: pts > 0, lastTick: Date.now()
+    });
+
     let currentUid = null, btcUsd = 48570, busyFlag = false, lastSync = Date.now(), linkIdx = 0, spinCount = 0;
-    let state = { points: 0, hashes: 0, activeBoosts: [], spinTimes: [], checkinDate: "", clickDate: "", clicksToday: 0, lastTick: Date.now() };
+    let state = freshState(0);
 
     const getDay = () => new Date().toISOString().split("T")[0];
     const el = (id) => document.getElementById(id);
@@ -184,18 +247,54 @@
       state.spinTimes = (state.spinTimes || []).filter((t) => ts - t < 3600000);
       return 2 - state.spinTimes.length;
     }
-    el("loginBtn").onclick = () => signInWithEmailAndPassword(fbAuth, el("emailInput").value.trim(), el("passInput").value).catch(e => el("authMsg").textContent = e.message);
-    el("registerBtn").onclick = () => createUserWithEmailAndPassword(fbAuth, el("emailInput").value.trim(), el("passInput").value).catch(e => el("authMsg").textContent = e.message);
-    el("logoutBtn").onclick = () => signOut(fbAuth);
 
+    el("loginBtn").onclick = () => {
+      el("authMsg").textContent = "";
+      signInWithEmailAndPassword(fbAuth, el("emailInput").value.trim(), el("passInput").value)
+        .catch(e => el("authMsg").textContent = e.message);
+    };
+
+    el("registerBtn").onclick = async () => {
+      el("authMsg").textContent = "Creating account...";
+      try {
+        const cred = await createUserWithEmailAndPassword(fbAuth, el("emailInput").value.trim(), el("passInput").value);
+        state = freshState(WELCOME_BONUS);
+        localStorage.setItem("eio_" + cred.user.uid, JSON.stringify(state));
+        await setDoc(doc(fbDb, "users", cred.user.uid), state);
+        alert("🎉 Welcome! +100.00 Pts Sign-Up Bonus added to your balance!");
+      } catch (e) {
+        el("authMsg").textContent = e.message;
+      }
+    };
+
+    el("logoutBtn").onclick = () => signOut(fbAuth);
     onAuthStateChanged(fbAuth, async (u) => {
-      if (!u) { currentUid = null; el("authBox").classList.remove("hidden"); el("appBox").classList.add("hidden"); el("logoutBtn").classList.add("hidden"); return; }
+      if (!u) {
+        currentUid = null;
+        state = freshState(0);
+        el("authBox").classList.remove("hidden");
+        el("appBox").classList.add("hidden");
+        el("logoutBtn").classList.add("hidden");
+        return;
+      }
       currentUid = u.uid;
-      el("authBox").classList.add("hidden"); el("appBox").classList.remove("hidden"); el("logoutBtn").classList.remove("hidden");
+      el("authBox").classList.add("hidden");
+      el("appBox").classList.remove("hidden");
+      el("logoutBtn").classList.remove("hidden");
+
       const cached = localStorage.getItem("eio_" + currentUid);
-      if (cached) state = { ...state, ...JSON.parse(cached) };
+      if (cached) state = { ...freshState(0), ...JSON.parse(cached) };
+
       const remote = await getDoc(doc(fbDb, "users", currentUid)).catch(() => null);
-      if (remote && remote.exists() && (remote.data().points || 0) >= (state.points || 0)) state = { ...state, ...remote.data() };
+      if (remote && remote.exists()) {
+        if ((remote.data().points || 0) >= (state.points || 0)) {
+          state = { ...freshState(0), ...remote.data() };
+        }
+      } else if (!cached && !state.welcomeClaimed) {
+        state = freshState(WELCOME_BONUS);
+        alert("🎉 Welcome! +100.00 Pts Sign-Up Bonus added!");
+      }
+
       if (state.clickDate !== getDay()) { state.clickDate = getDay(); state.clicksToday = 0; }
       el("clicksVal").textContent = `Clicks Today: ${state.clicksToday} / ${DAILY_CAP}`;
       el("spinStatus").textContent = `Spins Available: ${spinsLeft()} / 2`;
